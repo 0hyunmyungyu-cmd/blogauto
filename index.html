@@ -1596,22 +1596,21 @@
     }
 
     // =========================================================================
-    // 4. Gemini API 통합 호출기 (gemini-2.5-flash -> gemini-2.0-flash 폴백 + Search Grounding 안전 처리)
+    // 4. Gemini API 통합 호출기 (gemini-3.8-flash -> gemini-2.5-flash 폴백 + Search Grounding 안전 처리)
     // =========================================================================
     async function invokeGemini({ payload, useSearch = false }) {
       const activeKey = state.userApiKey.trim() || runtimeApiKey;
 
-      // 사용자 키가 있으면 gemini-2.5-flash -> gemini-2.0-flash 순서,
-      // 키가 비어 있으면 gemini-2.5-flash -> gemini-2.0-flash -> gemini-3-flash-preview(Canvas 호환)
+      // 최신 Gemini 3.8 Flash 우선 사용, 실패 시 Gemini 2.5 Flash로 자동 폴백
       const modelCandidates = state.userApiKey.trim()
         ? [
+            { model: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash' },
             { model: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash' },
-            { model: 'gemini-2.0-flash', label: 'Gemini 2.0 Flash' },
           ]
         : [
+            { model: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash' },
             { model: 'gemini-3-flash-preview', label: 'Gemini AI' },
             { model: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash' },
-            { model: 'gemini-2.0-flash', label: 'Gemini 2.0 Flash' },
           ];
 
       // Search Grounding 사용 시 400/도구 오류가 발생하면 tools 없이 자동 재시도
@@ -1921,7 +1920,7 @@
       el.apiKeyTestResult.classList.add('hidden');
 
       try {
-        const modelsToTest = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+        const modelsToTest = ['gemini-3.8-flash', 'gemini-2.5-flash'];
         let connectedModel = '';
         let lastTestErr = null;
 
@@ -3935,7 +3934,7 @@
       const activeKey = state.userApiKey.trim() || runtimeApiKey;
       if (!activeKey || state.mode === 'offline') return '';
 
-      const models = ['gemini-2.0-flash-exp-image-generation', 'imagen-3.0-generate-002'];
+      const models = ['imagen-3.0-generate-002', 'gemini-2.5-flash-image-preview'];
       for (let i = 0; i < models.length; i++) {
         const m = models[i];
         try {

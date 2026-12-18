@@ -875,18 +875,37 @@
                   <button
                     type="button"
                     id="generateAllFourImagesBtn"
-                    class="px-3 py-1.5 rounded-xl text-xs font-extrabold text-white bg-gradient-to-r from-[#03C75A] to-emerald-600 hover:from-[#02b350] hover:to-emerald-700 active:scale-[0.98] transition flex items-center gap-1.5 shadow-sm"
+                    class="px-3 py-1.5 rounded-xl text-xs font-extrabold text-white bg-gradient-to-r from-[#03C75A] to-emerald-600 hover:from-[#02b350] hover:to-emerald-700 active:scale-[0.98] transition flex items-center gap-1.5 shadow-sm disabled:opacity-60"
+                    title="무료 서버 45초 제한에 걸리지 않도록 1장씩 안전하게 순차 생성합니다"
                   >
                     <span>✨</span>
-                    <span id="generateAllFourImagesBtnText">핵심 4장 일괄 생성</span>
+                    <span id="generateAllFourImagesBtnText">핵심 4장 순차 생성</span>
+                  </button>
+                  <button
+                    type="button"
+                    id="openGeminiAllPromptBtn"
+                    class="px-3 py-1.5 rounded-xl text-xs font-extrabold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] transition flex items-center gap-1.5 shadow-sm"
+                    title="4장 프롬프트를 자동 복사하고 Gemini 웹을 새 탭으로 엽니다"
+                  >
+                    <span>💎</span>
+                    <span>Gemini에서 생성</span>
+                  </button>
+                  <button
+                    type="button"
+                    id="openWhiskAllPromptBtn"
+                    class="px-3 py-1.5 rounded-xl text-xs font-extrabold text-white bg-violet-600 hover:bg-violet-700 active:scale-[0.98] transition flex items-center gap-1.5 shadow-sm"
+                    title="4장 프롬프트를 자동 복사하고 Google Whisk를 새 탭으로 엽니다"
+                  >
+                    <span>🎨</span>
+                    <span>Whisk에서 생성</span>
                   </button>
                   <button
                     type="button"
                     id="copyCoreFourPromptBtn"
-                    class="px-3 py-1.5 rounded-xl text-xs font-extrabold text-white bg-amber-600 hover:bg-amber-700 active:scale-[0.98] transition flex items-center gap-1.5 shadow-sm"
+                    class="px-3 py-1.5 rounded-xl text-xs font-extrabold text-amber-900 bg-white hover:bg-amber-100 border border-amber-300 active:scale-[0.98] transition flex items-center gap-1.5 shadow-sm"
                   >
                     <span>📋</span>
-                    <span>핵심 4장 프롬프트 복사</span>
+                    <span>프롬프트 복사</span>
                   </button>
                 </div>
               </div>
@@ -1275,6 +1294,8 @@
       coreFourPromptGrid: document.getElementById('coreFourPromptGrid'),
       generateAllFourImagesBtn: document.getElementById('generateAllFourImagesBtn'),
       generateAllFourImagesBtnText: document.getElementById('generateAllFourImagesBtnText'),
+      openGeminiAllPromptBtn: document.getElementById('openGeminiAllPromptBtn'),
+      openWhiskAllPromptBtn: document.getElementById('openWhiskAllPromptBtn'),
       copyCoreFourPromptBtn: document.getElementById('copyCoreFourPromptBtn'),
       photoPromptTextArea: document.getElementById('photoPromptTextArea'),
       copySelectedTitleBtn: document.getElementById('copySelectedTitleBtn'),
@@ -3871,21 +3892,37 @@
                   : ''
               }
             </div>
-            <div class="flex items-center gap-1.5 pt-1">
-              <button
-                type="button"
-                data-gen-core-img="${i}"
-                ${item.isGenerating ? 'disabled' : ''}
-                class="flex-1 py-2 px-2.5 rounded-xl bg-[#03C75A] hover:bg-[#02b350] text-white text-[11px] font-extrabold transition disabled:opacity-60 flex items-center justify-center gap-1"
-              >
-                <span>${item.isGenerating ? '⏳' : '✨'}</span>
-                <span>${item.isGenerating ? '생성 중...' : (item.imageUrl ? '다시 생성·반영' : '이미지 생성 & 본문 반영')}</span>
-              </button>
-              ${
-                item.imageUrl
-                  ? `<button type="button" data-copy-ai-slot="${item.slotIndex}" class="px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-extrabold transition shrink-0" title="네이버 블로그에 Ctrl+V용 PNG 복사">📋 복사</button>`
-                  : `<button type="button" data-copy-single-prompt="${i}" class="px-2.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold transition shrink-0">프롬프트</button>`
-              }
+            <div class="space-y-1.5 pt-1">
+              <div class="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  data-gen-core-img="${i}"
+                  ${item.isGenerating ? 'disabled' : ''}
+                  class="flex-1 py-2 px-2.5 rounded-xl bg-[#03C75A] hover:bg-[#02b350] text-white text-[11px] font-extrabold transition disabled:opacity-60 flex items-center justify-center gap-1"
+                >
+                  <span>${item.isGenerating ? '⏳' : '✨'}</span>
+                  <span>${item.isGenerating ? '생성 중...' : (item.imageUrl ? '다시 생성·반영' : '이미지 생성 & 본문 반영')}</span>
+                </button>
+                ${
+                  item.imageUrl
+                    ? `<button type="button" data-copy-ai-slot="${item.slotIndex}" class="px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-extrabold transition shrink-0" title="네이버 블로그에 Ctrl+V용 PNG 복사">📋 복사</button>`
+                    : `<button type="button" data-copy-single-prompt="${i}" class="px-2.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold transition shrink-0">복사</button>`
+                }
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button
+                  type="button"
+                  data-open-gemini-single="${i}"
+                  class="py-1.5 px-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[10.5px] font-extrabold transition flex items-center justify-center gap-1"
+                  title="이 사진 프롬프트를 복사하고 Gemini를 엽니다"
+                ><span>💎</span><span>Gemini에서 생성</span></button>
+                <button
+                  type="button"
+                  data-open-whisk-single="${i}"
+                  class="py-1.5 px-2 rounded-lg bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 text-[10.5px] font-extrabold transition flex items-center justify-center gap-1"
+                  title="이 사진 프롬프트를 복사하고 Google Whisk를 엽니다"
+                ><span>🎨</span><span>Whisk에서 생성</span></button>
+              </div>
             </div>
           </div>
         `)
@@ -4014,10 +4051,12 @@
         const promptForAi = `${item.enPrompt || mapKoreanToEnglishPhotoHint(item.koPrompt)}, realistic lifestyle photography, sharp focus, natural daylight, 4:3, no text, no watermark`;
 
         // 1차: Gemini 이미지 생성 시도
+        let usedEngine = 'gemini';
         let finalSrc = await tryGeminiDirectImageGen(promptForAi);
 
-        // 2차: Pollinations Flux 실사 AI 이미지 생성 (무료·키 불필요)
+        // 2차: Pollinations Flux 실사 AI 이미지 생성 (무료·키 불필요, 45초당 1장 제한)
         if (!finalSrc) {
+          usedEngine = 'pollinations';
           const pollUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(promptForAi)}?width=960&height=640&model=flux&nologo=true&seed=${seed}`;
           const loadedDataUrl = await convertUrlOrBlobToDataUrl(pollUrl);
           finalSrc = loadedDataUrl || pollUrl;
@@ -4030,8 +4069,10 @@
         item.imageUrl = finalSrc;
         reflectAiImageIntoBlogBody(item.slotIndex, finalSrc, item.koPrompt);
         showToast(`사진 ${item.slotIndex} 생성 완료! 본문에 바로 반영되었어요 ✨`);
+        return usedEngine;
       } catch (err) {
         showToast(`이미지 생성에 실패했어요 (${err.message}). 잠시 후 다시 눌러보세요.`, 'error');
+        return 'error';
       } finally {
         item.isGenerating = false;
         renderCoreFourPromptCards();
@@ -4578,21 +4619,60 @@
       });
     }
 
-    // 핵심 4장 일괄 AI 이미지 생성 & 본문 반영
+    // 외부 AI 이미지 도구(Gemini / Google Whisk)로 프롬프트 자동 복사 후 새 탭 열기
+    function openExternalImageTool(toolType, promptText, labelText) {
+      if (promptText) copyPlainText(promptText);
+      const url = toolType === 'whisk'
+        ? 'https://labs.google/fx/tools/whisk'
+        : 'https://gemini.google.com/app';
+      const toolName = toolType === 'whisk' ? 'Google Whisk' : 'Gemini';
+      window.open(url, '_blank', 'noopener,noreferrer');
+      showToast(`${labelText} 프롬프트 복사 완료! 열린 ${toolName} 창에 Ctrl+V로 붙여넣으세요 ✨`);
+    }
+
+    if (el.openGeminiAllPromptBtn) {
+      el.openGeminiAllPromptBtn.addEventListener('click', () => {
+        const combined = buildCombinedFourPromptText(state.corePhotoPrompts, state.currentPost?.summary?.placeName);
+        if (el.photoPromptTextArea) el.photoPromptTextArea.value = combined;
+        openExternalImageTool('gemini', combined, '핵심 4장');
+      });
+    }
+
+    if (el.openWhiskAllPromptBtn) {
+      el.openWhiskAllPromptBtn.addEventListener('click', () => {
+        const combined = buildCombinedFourPromptText(state.corePhotoPrompts, state.currentPost?.summary?.placeName);
+        if (el.photoPromptTextArea) el.photoPromptTextArea.value = combined;
+        openExternalImageTool('whisk', combined, '핵심 4장');
+      });
+    }
+
+    // 핵심 4장 순차 AI 이미지 생성 & 본문 반영 (무료 서버 45초 제한 자동 회피 카운트다운 포함)
     if (el.generateAllFourImagesBtn) {
       el.generateAllFourImagesBtn.addEventListener('click', async () => {
         if (!state.corePhotoPrompts || state.corePhotoPrompts.length === 0) return;
+        const total = state.corePhotoPrompts.length;
         el.generateAllFourImagesBtn.disabled = true;
-        if (el.generateAllFourImagesBtnText) el.generateAllFourImagesBtnText.textContent = '4장 생성 중...';
-        showToast('핵심 4장 AI 이미지를 생성해 본문에 반영하고 있어요... ⏳', 'info');
+        showToast('무료 서버 제한을 피하기 위해 1장씩 안전하게 순차 생성을 시작합니다 ⏳', 'info');
         try {
-          await Promise.allSettled(
-            state.corePhotoPrompts.map((_, idx) => window.generateAndReflectCoreImage(idx))
-          );
-          showToast('핵심 4장 이미지 생성 & 본문 반영 완료! ✨');
+          for (let idx = 0; idx < total; idx++) {
+            if (el.generateAllFourImagesBtnText) {
+              el.generateAllFourImagesBtnText.textContent = `${idx + 1}/${total}장 생성 중...`;
+            }
+            const engineUsed = await window.generateAndReflectCoreImage(idx);
+            if (idx < total - 1) {
+              const waitSec = engineUsed === 'pollinations' ? 46 : 2;
+              for (let sec = waitSec; sec > 0; sec--) {
+                if (el.generateAllFourImagesBtnText) {
+                  el.generateAllFourImagesBtnText.textContent = `다음 장 대기 (${sec}초)...`;
+                }
+                await new Promise((resolve) => setTimeout(resolve, 1000));
+              }
+            }
+          }
+          showToast('핵심 4장 순차 생성 & 본문 반영 완료! ✨');
         } finally {
           el.generateAllFourImagesBtn.disabled = false;
-          if (el.generateAllFourImagesBtnText) el.generateAllFourImagesBtnText.textContent = '핵심 4장 일괄 생성';
+          if (el.generateAllFourImagesBtnText) el.generateAllFourImagesBtnText.textContent = '핵심 4장 순차 생성';
         }
       });
     }
@@ -4635,6 +4715,27 @@
           const item = state.corePhotoPrompts[idx];
           if (item && copyPlainText(`${item.koPrompt}\n(EN: ${item.enPrompt})`)) {
             showToast(`${item.role} 프롬프트를 복사했어요! 📋`);
+          }
+          return;
+        }
+        const geminiSingleBtn = e.target.closest('button[data-open-gemini-single]');
+        if (geminiSingleBtn) {
+          e.preventDefault();
+          const idx = Number(geminiSingleBtn.getAttribute('data-open-gemini-single'));
+          const item = state.corePhotoPrompts[idx];
+          if (item) {
+            const txt = `블로그용 실사 사진 1장을 텍스트·워터마크 없이 4:3 비율로 생성해 주세요.\n장면: ${item.koPrompt}\n(EN: ${item.enPrompt})`;
+            openExternalImageTool('gemini', txt, item.role);
+          }
+          return;
+        }
+        const whiskSingleBtn = e.target.closest('button[data-open-whisk-single]');
+        if (whiskSingleBtn) {
+          e.preventDefault();
+          const idx = Number(whiskSingleBtn.getAttribute('data-open-whisk-single'));
+          const item = state.corePhotoPrompts[idx];
+          if (item) {
+            openExternalImageTool('whisk', item.enPrompt || item.koPrompt, item.role);
           }
         }
       });

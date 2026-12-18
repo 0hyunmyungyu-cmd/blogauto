@@ -3603,12 +3603,9 @@
       const cleanSub = cleanTitleText(subjectText || postData?.summary?.placeName || '핵심 정리');
       const shortSub = cleanSub.length > 14 ? cleanSub.slice(0, 14).trim() : cleanSub;
       return [
-        `${shortSub}
-실패 없는 핵심 정리!`,
-        `모르면 손해 보는
-${shortSub} 실전 꿀팁`,
-        `직접 따져본 ${shortSub}
-장단점·비교표 종결`,
+        `${shortSub}\n실패 없는 핵심 정리!`,
+        `모르면 손해 보는\n${shortSub} 실전 꿀팁`,
+        `직접 따져본 ${shortSub}\n장단점·비교표 종결`,
       ];
     }
 
@@ -3683,8 +3680,7 @@ ${shortSub} 실전 꿀팁`,
         lines.push(`${i + 1}) [${item.role}] ${item.koPrompt}`);
         lines.push(`   (EN: ${item.enPrompt})`);
       });
-      return lines.join('
-');
+      return lines.join('\n');
     }
 
     function renderLongtailAndThumbnails(postData, subjectText) {
@@ -3732,10 +3728,8 @@ ${shortSub} 실전 꿀팁`,
       if (el.thumbnailCopiesList) {
         el.thumbnailCopiesList.innerHTML = thumbs
           .map((copyText, idx) => {
-            const cleaned = cleanTitleText(copyText).replace(/\n/g, '
-');
-            const lines = cleaned.split('
-').filter(Boolean);
+            const cleaned = cleanTitleText(copyText).replace(/\\n/g, '\n');
+            const lines = cleaned.split('\n').filter(Boolean);
             const line1 = lines[0] || cleaned;
             const line2 = lines[1] || '';
             return `
@@ -3771,7 +3765,7 @@ ${shortSub} 실전 꿀팁`,
       const targetKw = (el.seoTargetKeywordInput?.value || state.seoTargetKeyword || '').trim();
       let kwCount = 0;
       if (targetKw) {
-        const escapedKw = targetKw.replace(/[.*+?^${}()|[\]\]/g, '\$&');
+        const escapedKw = targetKw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         const matches = rawText.match(new RegExp(escapedKw, 'gi'));
         kwCount = matches ? matches.length : 0;
       }
@@ -4640,8 +4634,7 @@ ${shortSub} 실전 꿀팁`,
           e.preventDefault();
           const idx = Number(copyPromptBtn.getAttribute('data-copy-single-prompt'));
           const item = state.corePhotoPrompts[idx];
-          if (item && copyPlainText(`${item.koPrompt}
-(EN: ${item.enPrompt})`)) {
+          if (item && copyPlainText(`${item.koPrompt}\n(EN: ${item.enPrompt})`)) {
             showToast(`${item.role} 프롬프트를 복사했어요! 📋`);
           }
         }

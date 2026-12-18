@@ -785,29 +785,130 @@
           <!-- [상태 3] 생성 완료 결과 상태 -->
           <div id="resultState" class="hidden flex-1 flex flex-col">
 
-            <!-- 상단 사진생성용 텍스트 (1~10 한 번에 복사) 영역 -->
-            <div id="photoPromptBox" class="hidden p-5 sm:p-6 bg-amber-50/50 border-b border-slate-200/80 space-y-2.5">
+            <!-- [유틸리티 3] 실시간 네이버 SEO 점수판 -->
+            <div id="seoScoreboardBox" class="p-4 sm:p-5 bg-slate-900 text-white border-b border-slate-800 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs font-extrabold text-amber-900 flex items-center gap-1.5">
-                  <span>🎨</span>
-                  <span>사진생성용 텍스트 (1 ~ 10 한 번에 복사)</span>
-                </span>
-                <button
-                  type="button"
-                  id="copyAllPhotoPromptsBtn"
-                  class="px-3 py-1.5 rounded-xl text-xs font-extrabold text-white bg-amber-600 hover:bg-amber-700 active:scale-[0.98] transition flex items-center gap-1.5 shadow-sm"
-                >
-                  <span>📋</span>
-                  <span>1~10 전체 복사</span>
-                </button>
+                <div class="flex items-center gap-2">
+                  <span class="text-base">📊</span>
+                  <span class="text-xs sm:text-sm font-extrabold tracking-tight">실시간 네이버 SEO 점수판</span>
+                  <span id="seoGradeBadge" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">분석 중</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span id="seoScoreNumber" class="text-lg sm:text-xl font-extrabold text-[#03C75A]">0점</span>
+                  <span class="text-[11px] text-slate-400">/ 100</span>
+                </div>
               </div>
-              <textarea
-                id="photoPromptTextArea"
-                rows="6"
-                readonly
-                class="w-full px-3.5 py-2.5 rounded-xl border border-amber-200 bg-white focus:border-amber-400 outline-none text-xs text-slate-800 leading-relaxed font-mono resize-y"
-                placeholder="생성 사진 1~10용 프롬프트 텍스트가 여기에 표시됩니다."
-              ></textarea>
+
+              <!-- 점수 프로그레스 바 -->
+              <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                <div id="seoScoreBar" class="h-full bg-gradient-to-r from-[#03C75A] to-emerald-400 transition-all duration-300" style="width: 0%;"></div>
+              </div>
+
+              <!-- 핵심 지표 3종 -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                <div class="px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-700/80 flex items-center justify-between gap-2">
+                  <span class="text-slate-400 font-semibold">공백 제외 글자수</span>
+                  <span id="seoCharCountText" class="font-extrabold text-white">0자</span>
+                </div>
+                <div class="px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-700/80 flex items-center justify-between gap-1.5">
+                  <input
+                    type="text"
+                    id="seoTargetKeywordInput"
+                    placeholder="핵심 키워드"
+                    class="w-24 sm:w-28 bg-transparent border-b border-slate-600 focus:border-[#03C75A] outline-none text-[11px] font-bold text-emerald-300 truncate"
+                    title="핵심 키워드를 직접 수정해 본문 반복 횟수를 점검할 수 있어요"
+                  />
+                  <span id="seoKeywordCountText" class="font-extrabold text-white shrink-0">0회 (권장 4~6)</span>
+                </div>
+                <div class="px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-700/80 flex items-center justify-between gap-2">
+                  <span class="text-slate-400 font-semibold">서식·이미지</span>
+                  <span id="seoStructureText" class="font-extrabold text-emerald-300">체크 중</span>
+                </div>
+              </div>
+              <p id="seoFeedbackText" class="text-[11px] text-slate-300 leading-relaxed"></p>
+            </div>
+
+            <!-- [유틸리티 1 & 2] 황금 롱테일 키워드 추천 + 썸네일용 2줄 카피 -->
+            <div class="grid grid-cols-1 xl:grid-cols-2 border-b border-slate-200/80 divide-y xl:divide-y-0 xl:divide-x divide-slate-200/80">
+              <!-- 1. 황금 롱테일 키워드 추천 -->
+              <div id="longtailKeywordBox" class="p-4 sm:p-5 bg-sky-50/40 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-sky-900 flex items-center gap-1.5">
+                    <span>💎</span>
+                    <span>황금 롱테일 키워드 3종 (경쟁 강도)</span>
+                  </span>
+                  <button
+                    type="button"
+                    id="copyAllLongtailBtn"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-sky-800 bg-white hover:bg-sky-100 border border-sky-200 transition"
+                  >전체 복사</button>
+                </div>
+                <div id="longtailKeywordsList" class="space-y-2"></div>
+              </div>
+
+              <!-- 2. 썸네일용 2줄 카피 3종 -->
+              <div id="thumbnailCopyBox" class="p-4 sm:p-5 bg-rose-50/35 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-rose-900 flex items-center gap-1.5">
+                    <span>🎯</span>
+                    <span>썸네일용 2줄 카피 (CTR 상승용)</span>
+                  </span>
+                  <span class="text-[10px] font-bold text-rose-600 bg-rose-100 px-2 py-0.5 rounded-full">미리캔버스·캔바 추천</span>
+                </div>
+                <div id="thumbnailCopiesList" class="space-y-2"></div>
+              </div>
+            </div>
+
+            <!-- [유틸리티 4 & 5] AI 이미지용 '핵심 4장' 프롬프트 & 원클릭 이미지 생성·본문 반영 -->
+            <div id="photoPromptBox" class="hidden p-5 sm:p-6 bg-amber-50/50 border-b border-slate-200/80 space-y-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="space-y-0.5">
+                  <span class="text-xs sm:text-sm font-extrabold text-amber-950 flex items-center gap-1.5">
+                    <span>🎨</span>
+                    <span>AI 이미지 '핵심 4장' 프롬프트 &amp; 즉시 생성</span>
+                  </span>
+                  <p class="text-[11px] text-amber-800/80">
+                    Gemini·Whisk에 바로 붙여넣거나, 아래 <strong>[✨ 이미지 생성 &amp; 본문 반영]</strong>으로 즉시 본문에 채워 넣으세요.
+                  </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    id="generateAllFourImagesBtn"
+                    class="px-3 py-1.5 rounded-xl text-xs font-extrabold text-white bg-gradient-to-r from-[#03C75A] to-emerald-600 hover:from-[#02b350] hover:to-emerald-700 active:scale-[0.98] transition flex items-center gap-1.5 shadow-sm"
+                  >
+                    <span>✨</span>
+                    <span id="generateAllFourImagesBtnText">핵심 4장 일괄 생성</span>
+                  </button>
+                  <button
+                    type="button"
+                    id="copyCoreFourPromptBtn"
+                    class="px-3 py-1.5 rounded-xl text-xs font-extrabold text-white bg-amber-600 hover:bg-amber-700 active:scale-[0.98] transition flex items-center gap-1.5 shadow-sm"
+                  >
+                    <span>📋</span>
+                    <span>핵심 4장 프롬프트 복사</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 핵심 4장 개별 카드 그리드 (프롬프트 편집 + 즉시 생성 + 본문 반영 + PNG 복사) -->
+              <div id="coreFourPromptGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+              <!-- 접이식 통합 프롬프트 원문 -->
+              <details class="rounded-xl bg-white/80 border border-amber-200/90">
+                <summary class="px-3.5 py-2 cursor-pointer select-none text-[11px] font-bold text-amber-900 flex items-center justify-between">
+                  <span>📄 Gemini · Google Whisk(ImageFX) 붙여넣기용 통합 프롬프트 원문 보기</span>
+                  <span class="text-amber-600">펼치기 ▾</span>
+                </summary>
+                <div class="p-3 pt-1">
+                  <textarea
+                    id="photoPromptTextArea"
+                    rows="5"
+                    readonly
+                    class="w-full px-3 py-2 rounded-lg border border-amber-200 bg-white focus:border-amber-400 outline-none text-[11px] text-slate-800 leading-relaxed font-mono resize-y"
+                  ></textarea>
+                </div>
+              </details>
             </div>
 
             <!-- 추천 제목 3종 선택 & 제목 복사 영역 -->
@@ -1071,7 +1172,10 @@
       currentPost: null,
       currentSourceLabel: '',
       currentPostSources: [],
-      photoPromptTexts: [], // 상단 한 번에 복사할 사진생성용 텍스트 1~10 목록
+      photoPromptTexts: [], // 상단 통합 프롬프트 텍스트
+      corePhotoPrompts: [], // 핵심 4장 프롬프트 [{ slotIndex, role, koPrompt, enPrompt, imageUrl, isGenerating }]
+      aiGeneratedSlotImages: {}, // { [slotIndex]: { dataUrl, sourceUrl, caption } } 본문에 즉시 반영된 AI 이미지
+      seoTargetKeyword: '',
       selectedTitleIndex: 0,
       fixedOutro: DEFAULT_FIXED_OUTRO,
       history: [],
@@ -1153,9 +1257,26 @@
       step2: document.getElementById('step2'),
       step3: document.getElementById('step3'),
       resultState: document.getElementById('resultState'),
+      seoScoreboardBox: document.getElementById('seoScoreboardBox'),
+      seoGradeBadge: document.getElementById('seoGradeBadge'),
+      seoScoreNumber: document.getElementById('seoScoreNumber'),
+      seoScoreBar: document.getElementById('seoScoreBar'),
+      seoCharCountText: document.getElementById('seoCharCountText'),
+      seoTargetKeywordInput: document.getElementById('seoTargetKeywordInput'),
+      seoKeywordCountText: document.getElementById('seoKeywordCountText'),
+      seoStructureText: document.getElementById('seoStructureText'),
+      seoFeedbackText: document.getElementById('seoFeedbackText'),
+      longtailKeywordBox: document.getElementById('longtailKeywordBox'),
+      longtailKeywordsList: document.getElementById('longtailKeywordsList'),
+      copyAllLongtailBtn: document.getElementById('copyAllLongtailBtn'),
+      thumbnailCopyBox: document.getElementById('thumbnailCopyBox'),
+      thumbnailCopiesList: document.getElementById('thumbnailCopiesList'),
       photoPromptBox: document.getElementById('photoPromptBox'),
+      coreFourPromptGrid: document.getElementById('coreFourPromptGrid'),
+      generateAllFourImagesBtn: document.getElementById('generateAllFourImagesBtn'),
+      generateAllFourImagesBtnText: document.getElementById('generateAllFourImagesBtnText'),
+      copyCoreFourPromptBtn: document.getElementById('copyCoreFourPromptBtn'),
       photoPromptTextArea: document.getElementById('photoPromptTextArea'),
-      copyAllPhotoPromptsBtn: document.getElementById('copyAllPhotoPromptsBtn'),
       copySelectedTitleBtn: document.getElementById('copySelectedTitleBtn'),
       regenerateBtn: document.getElementById('regenerateBtn'),
       titleChoices: document.getElementById('titleChoices'),
@@ -2209,6 +2330,22 @@
     "highlightTip": "가장 유용한 핵심 꿀팁 1줄",
     "oneLineReview": "한줄 총평"
   },
+  "longtailKeywords": [
+    {"keyword": "세부 롱테일 키워드 1", "competition": "하", "reason": "추천 이유 1줄"},
+    {"keyword": "세부 롱테일 키워드 2", "competition": "중", "reason": "추천 이유 1줄"},
+    {"keyword": "세부 롱테일 키워드 3", "competition": "하", "reason": "추천 이유 1줄"}
+  ],
+  "thumbnailCopies": [
+    "첫째 줄 짧은 훅\n둘째 줄 핵심 포인트",
+    "첫째 줄 궁금증 유발\n둘째 줄 결론 한 줄",
+    "첫째 줄 지역/주제\n둘째 줄 솔직 후기"
+  ],
+  "coreImagePrompts": [
+    {"slotIndex": 1, "role": "대표 썸네일 컷", "ko": "한국어 장면 설명", "en": "Clean realistic editorial photograph of ... no text, natural light"},
+    {"slotIndex": 2, "role": "핵심 디테일 컷", "ko": "한국어 장면 설명", "en": "Close-up realistic lifestyle photo of ... no text"},
+    {"slotIndex": 3, "role": "실사용·활용 컷", "ko": "한국어 장면 설명", "en": "Practical real-life scene of ... no text"},
+    {"slotIndex": 4, "role": "마무리·요약 컷", "ko": "한국어 장면 설명", "en": "Warm cozy final scene of ... no text"}
+  ],
   "hashtags": ["키워드1", "키워드2", "...최소 10개"]
 }
       `.trim();
@@ -2714,6 +2851,22 @@
     "highlightTip": "독자가 바로 써먹을 핵심 꿀팁 1줄",
     "oneLineReview": "한줄 핵심 요약"
   },
+  "longtailKeywords": [
+    {"keyword": "세부 롱테일 키워드 1", "competition": "하", "reason": "추천 이유 1줄"},
+    {"keyword": "세부 롱테일 키워드 2", "competition": "중", "reason": "추천 이유 1줄"},
+    {"keyword": "세부 롱테일 키워드 3", "competition": "하", "reason": "추천 이유 1줄"}
+  ],
+  "thumbnailCopies": [
+    "첫째 줄 짧은 훅\n둘째 줄 핵심 포인트",
+    "첫째 줄 궁금증 유발\n둘째 줄 결론 한 줄",
+    "첫째 줄 지역/주제\n둘째 줄 솔직 후기"
+  ],
+  "coreImagePrompts": [
+    {"slotIndex": 1, "role": "대표 썸네일 컷", "ko": "한국어 장면 설명", "en": "Clean realistic editorial photograph of ... no text, natural light"},
+    {"slotIndex": 2, "role": "핵심 디테일 컷", "ko": "한국어 장면 설명", "en": "Close-up realistic lifestyle photo of ... no text"},
+    {"slotIndex": 3, "role": "실사용·활용 컷", "ko": "한국어 장면 설명", "en": "Practical real-life scene of ... no text"},
+    {"slotIndex": 4, "role": "마무리·요약 컷", "ko": "한국어 장면 설명", "en": "Warm cozy final scene of ... no text"}
+  ],
   "hashtags": ["키워드1", "키워드2", "...최소 10개"]
 }
           `.trim();
@@ -3413,6 +3566,536 @@
     }
 
 
+
+    // =========================================================================
+    // 10-B. 조회수 상승 유틸리티 엔진 (황금 롱테일, 썸네일 2줄 카피, 실시간 SEO 점수판, 핵심 4장 AI 이미지 즉시 생성 & 본문 반영)
+    // =========================================================================
+    function buildFallbackLongtailKeywords(postData, subjectText) {
+      const base = cleanTitleText(subjectText || postData?.summary?.placeName || '블로그주제')
+        .replace(/[^가-힣a-zA-Z0-9\s]/g, ' ')
+        .trim();
+      const words = base.split(/\s+/).filter((w) => w.length >= 2);
+      const primary = words.slice(0, 2).join(' ') || '핵심주제';
+      const firstTag = (Array.isArray(postData?.hashtags) && postData.hashtags[0])
+        ? String(postData.hashtags[0]).replace(/^#+/, '')
+        : primary.replace(/\s+/g, '');
+
+      return [
+        {
+          keyword: `${primary} 실사용 장단점`,
+          competition: '하',
+          reason: '구매·방문 직전 독자가 검색하는 세부 의도 키워드로 신생 블로그도 상위노출에 유리해요.',
+        },
+        {
+          keyword: `${firstTag} 추천 비교 꿀팁`,
+          competition: '중',
+          reason: '비교표와 체크리스트가 포함된 글의 체류 시간이 길어 검색 유입이 꾸준히 발생해요.',
+        },
+        {
+          keyword: `${primary} 실패 없는 선택 기준`,
+          competition: '하',
+          reason: '경쟁 문서 수가 적고 저장률이 높은 롱테일 정보형 키워드예요.',
+        },
+      ];
+    }
+
+    function buildFallbackThumbnailCopies(postData, subjectText) {
+      const cleanSub = cleanTitleText(subjectText || postData?.summary?.placeName || '핵심 정리');
+      const shortSub = cleanSub.length > 14 ? cleanSub.slice(0, 14).trim() : cleanSub;
+      return [
+        `${shortSub}
+실패 없는 핵심 정리!`,
+        `모르면 손해 보는
+${shortSub} 실전 꿀팁`,
+        `직접 따져본 ${shortSub}
+장단점·비교표 종결`,
+      ];
+    }
+
+    function mapKoreanToEnglishPhotoHint(text) {
+      const t = String(text || '');
+      const hints = [];
+      if (/보일러|난방|외출모드|예약모드|온도조절기|가스비/.test(t)) hints.push('modern Korean apartment wall digital boiler thermostat, warm cozy winter living room');
+      if (/가습기/.test(t)) hints.push('sleek modern stainless humidifier misting on wooden table in bright Korean home');
+      if (/청소기|로봇청소기/.test(t)) hints.push('modern robot vacuum cleaner on clean wooden apartment floor');
+      if (/마우스|키보드|데스크|태블릿|충전기|IT|전자/.test(t)) hints.push('minimal modern desk setup with sleek tech gadget, bright natural daylight');
+      if (/맛집|피자|파스타|훠궈|음식|밀키트|카페|먹거리|방어/.test(t)) hints.push('appetizing Korean restaurant table with delicious food, warm natural daylight, food photography');
+      if (/숙소|풀빌라|온천|호텔|호캉스|여행|캠핑/.test(t)) hints.push('cozy luxury Korean resort hotel interior with warm lighting and scenic window view');
+      if (/연말정산|카드|포인트|재테크|금융/.test(t)) hints.push('clean modern home desk with laptop, coffee cup, notebook and calculator in bright daylight');
+      if (/결로|단열|창문|커튼|정리|수납|세탁|패딩|살림|생활/.test(t)) hints.push('neatly organized bright Korean apartment interior, cozy clean lifestyle scene');
+      if (hints.length === 0) hints.push('clean bright modern Korean lifestyle scene, editorial blog photography');
+      return hints.join(', ');
+    }
+
+    function buildCoreFourPrompts(postData, subjectText) {
+      const sections = Array.isArray(postData?.sections) ? postData.sections : [];
+      const cleanSub = cleanTitleText(subjectText || postData?.summary?.placeName || '블로그 주제');
+      const aiCore = Array.isArray(postData?.coreImagePrompts) ? postData.coreImagePrompts : [];
+      const roles = ['1. 대표 썸네일·도입 컷', '2. 핵심 비교·디테일 컷', '3. 실사용·활용 꿀팁 컷', '4. 마무리·체크 요약 컷'];
+
+      // 본문 섹션에 4장을 고르게 매핑할 슬롯 번호 계산 (예: 섹션 10개면 1, 3, 6, 9 또는 1, 2, 3, 4)
+      const secPhotoIndexes = sections
+        .map((s) => Number(s?.photoIndex))
+        .filter((n) => n > 0);
+      const uniqueSlots = Array.from(new Set(secPhotoIndexes));
+      const pickSlot = (i) => {
+        if (uniqueSlots.length >= 4) {
+          const idxMap = [0, Math.floor(uniqueSlots.length * 0.33), Math.floor(uniqueSlots.length * 0.66), uniqueSlots.length - 1];
+          return uniqueSlots[idxMap[i]] || (i + 1);
+        }
+        return uniqueSlots[i] || (i + 1);
+      };
+
+      const result = [];
+      for (let i = 0; i < 4; i++) {
+        const fromAi = aiCore[i];
+        const targetSlot = pickSlot(i);
+        const matchedSec = sections.find((s) => Number(s?.photoIndex) === targetSlot) || sections[i] || {};
+        const koDesc = (fromAi && fromAi.ko)
+          ? String(fromAi.ko).trim()
+          : (matchedSec.photoCaption || matchedSec.subtitle || `${cleanSub} ${roles[i]}`);
+        const enHint = (fromAi && fromAi.en)
+          ? String(fromAi.en).trim()
+          : `${mapKoreanToEnglishPhotoHint(cleanSub + ' ' + koDesc)}, scene ${i + 1} of 4, realistic editorial photography, soft natural lighting, high resolution, no text, no watermark`;
+
+        result.push({
+          idx: i,
+          slotIndex: targetSlot,
+          role: (fromAi && fromAi.role) ? String(fromAi.role) : roles[i],
+          koPrompt: koDesc,
+          enPrompt: enHint,
+          imageUrl: '',
+          isGenerating: false,
+        });
+      }
+      return result;
+    }
+
+    function buildCombinedFourPromptText(corePrompts, subjectText) {
+      const cleanSub = cleanTitleText(subjectText || state.currentPost?.summary?.placeName || '블로그 포스팅');
+      const lines = [
+        `[네이버 블로그용 실사 이미지 핵심 4장 생성 요청]`,
+        `주제: ${cleanSub}`,
+        `공통 스타일: 한국 블로그 감성, 밝은 자연광, 깔끔한 실사 사진(4:3 비율), 텍스트·워터마크 없이 자연스럽게 생성해 주세요.`,
+        '',
+      ];
+      (corePrompts || []).forEach((item, i) => {
+        lines.push(`${i + 1}) [${item.role}] ${item.koPrompt}`);
+        lines.push(`   (EN: ${item.enPrompt})`);
+      });
+      return lines.join('
+');
+    }
+
+    function renderLongtailAndThumbnails(postData, subjectText) {
+      const longtails = (Array.isArray(postData?.longtailKeywords) && postData.longtailKeywords.length > 0)
+        ? postData.longtailKeywords.slice(0, 3)
+        : buildFallbackLongtailKeywords(postData, subjectText);
+
+      const compStyle = (level) => {
+        const lv = String(level || '하').trim();
+        if (lv.includes('상')) return 'bg-rose-100 text-rose-700 border-rose-200';
+        if (lv.includes('중')) return 'bg-amber-100 text-amber-800 border-amber-200';
+        return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+      };
+
+      if (el.longtailKeywordsList) {
+        el.longtailKeywordsList.innerHTML = longtails
+          .map((item, idx) => {
+            const kw = cleanTitleText(item.keyword || item);
+            const comp = item.competition || '하';
+            const reason = item.reason || '세부 검색 의도가 뚜렷해 상위 노출에 유리해요.';
+            return `
+              <div class="p-2.5 rounded-xl bg-white border border-sky-200/80 flex items-start justify-between gap-2 shadow-sm">
+                <div class="min-w-0 space-y-0.5">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold border ${compStyle(comp)}">경쟁 ${escapeHtml(comp)}</span>
+                    <span class="text-xs font-extrabold text-slate-900 break-all">${escapeHtml(kw)}</span>
+                  </div>
+                  <p class="text-[11px] text-slate-500 leading-snug">${escapeHtml(reason)}</p>
+                </div>
+                <button
+                  type="button"
+                  data-copy-longtail="${escapeHtml(kw)}"
+                  class="px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-600 text-sky-700 hover:text-white border border-sky-200 text-[11px] font-bold transition shrink-0"
+                >복사</button>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      const thumbs = (Array.isArray(postData?.thumbnailCopies) && postData.thumbnailCopies.length > 0)
+        ? postData.thumbnailCopies.slice(0, 3)
+        : buildFallbackThumbnailCopies(postData, subjectText);
+
+      if (el.thumbnailCopiesList) {
+        el.thumbnailCopiesList.innerHTML = thumbs
+          .map((copyText, idx) => {
+            const cleaned = cleanTitleText(copyText).replace(/\n/g, '
+');
+            const lines = cleaned.split('
+').filter(Boolean);
+            const line1 = lines[0] || cleaned;
+            const line2 = lines[1] || '';
+            return `
+              <div class="p-2.5 rounded-xl bg-white border border-rose-200/80 flex items-center justify-between gap-2 shadow-sm">
+                <div class="min-w-0 flex items-center gap-2.5">
+                  <span class="w-6 h-6 rounded-lg bg-gradient-to-br from-rose-500 to-orange-500 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">${idx + 1}</span>
+                  <div class="min-w-0">
+                    <p class="text-xs font-extrabold text-slate-900 leading-tight truncate">${escapeHtml(line1)}</p>
+                    ${line2 ? `<p class="text-xs font-extrabold text-rose-600 leading-tight mt-0.5 truncate">${escapeHtml(line2)}</p>` : ''}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  data-copy-thumb="${escapeHtml(cleaned)}"
+                  class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-[11px] font-bold transition shrink-0"
+                >복사</button>
+              </div>
+            `;
+          })
+          .join('');
+      }
+    }
+
+    function updateLiveSeoScoreboard() {
+      if (!el.blogEditableBody || !el.seoScoreNumber) return;
+
+      // 본문 텍스트(사진 안내 카드 제외) 추출
+      const clone = el.blogEditableBody.cloneNode(true);
+      clone.querySelectorAll('.photo-slot-card').forEach((n) => n.remove());
+      const rawText = (clone.textContent || '').trim();
+      const charNoSpace = rawText.replace(/\s+/g, '').length;
+
+      const targetKw = (el.seoTargetKeywordInput?.value || state.seoTargetKeyword || '').trim();
+      let kwCount = 0;
+      if (targetKw) {
+        const escapedKw = targetKw.replace(/[.*+?^${}()|[\]\]/g, '\$&');
+        const matches = rawText.match(new RegExp(escapedKw, 'gi'));
+        kwCount = matches ? matches.length : 0;
+      }
+
+      // 서식 및 이미지 요소 체크
+      const hasTable = Boolean(el.blogEditableBody.querySelector('table'));
+      const hasChecklist = Boolean(el.blogEditableBody.querySelector('[data-block="checklist-box"]'));
+      const hasQuote = Boolean(el.blogEditableBody.querySelector('blockquote'));
+      const imgCount = el.blogEditableBody.querySelectorAll('img').length;
+      const slotCount = el.blogEditableBody.querySelectorAll('.photo-slot-card').length;
+
+      // 점수 계산 (총 100점)
+      let score = 0;
+      // 1) 글자 수 (45점, 공백 제외 1,500자 이상 만점)
+      if (charNoSpace >= 1500) score += 45;
+      else if (charNoSpace >= 1000) score += 35;
+      else if (charNoSpace >= 600) score += 22;
+      else score += Math.min(15, Math.round(charNoSpace / 40));
+
+      // 2) 핵심 키워드 빈도 (30점, 4~6회 최적, 3~8회 양호)
+      if (kwCount >= 4 && kwCount <= 6) score += 30;
+      else if (kwCount >= 3 && kwCount <= 8) score += 24;
+      else if (kwCount >= 1) score += 14;
+
+      // 3) 서식 & 이미지 (25점)
+      if (hasQuote) score += 6;
+      if (hasChecklist) score += 6;
+      if (hasTable) score += 5;
+      if (imgCount >= 4) score += 8;
+      else if (imgCount >= 1 || slotCount >= 4) score += 5;
+
+      score = Math.min(100, score);
+
+      el.seoScoreNumber.textContent = `${score}점`;
+      el.seoScoreBar.style.width = `${score}%`;
+
+      if (score >= 85) {
+        el.seoGradeBadge.textContent = '최적화 우수 🔥';
+        el.seoGradeBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+      } else if (score >= 65) {
+        el.seoGradeBadge.textContent = '양호 👍';
+        el.seoGradeBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40';
+      } else {
+        el.seoGradeBadge.textContent = '보완 필요 ✍️';
+        el.seoGradeBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40';
+      }
+
+      const charOk = charNoSpace >= 1500;
+      el.seoCharCountText.textContent = `${charNoSpace.toLocaleString()}자 ${charOk ? '✅' : '(목표 1,500+)'}`;
+      el.seoCharCountText.className = `font-extrabold ${charOk ? 'text-emerald-300' : 'text-amber-300'}`;
+
+      const kwOk = kwCount >= 4 && kwCount <= 6;
+      el.seoKeywordCountText.textContent = `${kwCount}회 ${kwOk ? '✅' : '(권장 4~6)'}`;
+      el.seoKeywordCountText.className = `font-extrabold shrink-0 ${kwOk ? 'text-emerald-300' : 'text-amber-300'}`;
+
+      el.seoStructureText.textContent = `이미지 ${imgCount}장 · 서식 ${[hasQuote, hasChecklist, hasTable].filter(Boolean).length}/3`;
+
+      const tips = [];
+      if (!charOk) tips.push(`공백 제외 ${(1500 - charNoSpace).toLocaleString()}자 정도 더 보강하면 검색 노출에 유리해요.`);
+      if (targetKw && kwCount < 4) tips.push(`"${targetKw}" 키워드를 본문에 ${4 - kwCount}회 더 자연스럽게 넣어보세요.`);
+      else if (targetKw && kwCount > 8) tips.push(`"${targetKw}" 키워드가 ${kwCount}회로 다소 많아 4~6회 수준으로 줄이면 자연스러워요.`);
+      if (imgCount === 0) tips.push('아래 [✨ 핵심 4장 일괄 생성]으로 AI 실사 이미지를 바로 본문에 채워 넣을 수 있어요.');
+      el.seoFeedbackText.textContent = tips.length > 0 ? `💡 코칭: ${tips.join(' ')}` : '✨ 글자 수, 핵심 키워드 밀도, 서식·이미지 구성이 네이버 상위 노출 기준에 딱 맞습니다!';
+    }
+
+    function renderCoreFourPromptCards() {
+      if (!el.coreFourPromptGrid || !el.photoPromptBox) return;
+      const list = Array.isArray(state.corePhotoPrompts) ? state.corePhotoPrompts : [];
+      if (list.length === 0) {
+        el.photoPromptBox.classList.add('hidden');
+        el.coreFourPromptGrid.innerHTML = '';
+        return;
+      }
+
+      el.photoPromptBox.classList.remove('hidden');
+      if (el.photoPromptTextArea) {
+        el.photoPromptTextArea.value = buildCombinedFourPromptText(list, state.currentPost?.summary?.placeName);
+      }
+
+      el.coreFourPromptGrid.innerHTML = list
+        .map((item, i) => `
+          <div class="rounded-2xl bg-white border border-amber-200/90 p-3 space-y-2 shadow-sm flex flex-col justify-between">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="text-[11px] font-extrabold text-amber-900">${escapeHtml(item.role)} (사진 ${item.slotIndex} 위치)</span>
+                ${
+                  item.imageUrl
+                    ? `<span class="px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">본문 반영됨 ✅</span>`
+                    : ''
+                }
+              </div>
+              <input
+                type="text"
+                data-core-prompt-input="${i}"
+                value="${escapeHtml(item.koPrompt)}"
+                class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#03C75A] outline-none text-xs text-slate-800"
+                placeholder="원하는 사진 장면을 수정할 수 있어요"
+              />
+              ${
+                item.imageUrl
+                  ? `<div class="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-100 h-28">
+                       <img src="${item.imageUrl}" alt="AI 생성 이미지 ${i + 1}" class="w-full h-full object-cover" />
+                     </div>`
+                  : ''
+              }
+            </div>
+            <div class="flex items-center gap-1.5 pt-1">
+              <button
+                type="button"
+                data-gen-core-img="${i}"
+                ${item.isGenerating ? 'disabled' : ''}
+                class="flex-1 py-2 px-2.5 rounded-xl bg-[#03C75A] hover:bg-[#02b350] text-white text-[11px] font-extrabold transition disabled:opacity-60 flex items-center justify-center gap-1"
+              >
+                <span>${item.isGenerating ? '⏳' : '✨'}</span>
+                <span>${item.isGenerating ? '생성 중...' : (item.imageUrl ? '다시 생성·반영' : '이미지 생성 & 본문 반영')}</span>
+              </button>
+              ${
+                item.imageUrl
+                  ? `<button type="button" data-copy-ai-slot="${item.slotIndex}" class="px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-extrabold transition shrink-0" title="네이버 블로그에 Ctrl+V용 PNG 복사">📋 복사</button>`
+                  : `<button type="button" data-copy-single-prompt="${i}" class="px-2.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold transition shrink-0">프롬프트</button>`
+              }
+            </div>
+          </div>
+        `)
+        .join('');
+    }
+
+    async function convertUrlOrBlobToDataUrl(imgUrl) {
+      // 1) fetch -> blob -> FileReader (CORS 허용 시 가장 안정적)
+      try {
+        const resp = await fetch(imgUrl, { mode: 'cors' });
+        if (resp.ok) {
+          const blob = await resp.blob();
+          const dataUrl = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(reader.result);
+            reader.onerror = () => reject(new Error('read failed'));
+            reader.readAsDataURL(blob);
+          });
+          if (typeof dataUrl === 'string' && dataUrl.startsWith('data:image')) {
+            return dataUrl;
+          }
+        }
+      } catch (_) {}
+
+      // 2) Image + crossOrigin canvas fallback
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          try {
+            const c = document.createElement('canvas');
+            c.width = img.naturalWidth || 960;
+            c.height = img.naturalHeight || 640;
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            resolve(c.toDataURL('image/jpeg', 0.9));
+          } catch (_) {
+            resolve(imgUrl);
+          }
+        };
+        img.onerror = () => resolve('');
+        img.src = imgUrl;
+      });
+    }
+
+    async function tryGeminiDirectImageGen(promptText) {
+      const activeKey = state.userApiKey.trim() || runtimeApiKey;
+      if (!activeKey || state.mode === 'offline') return '';
+
+      const models = ['gemini-2.0-flash-exp-image-generation', 'imagen-3.0-generate-002'];
+      for (let i = 0; i < models.length; i++) {
+        const m = models[i];
+        try {
+          if (m.startsWith('imagen-')) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:predict?key=${encodeURIComponent(activeKey)}`;
+            const resp = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                instances: [{ prompt: promptText }],
+                parameters: { sampleCount: 1, aspectRatio: '4:3' },
+              }),
+            });
+            if (!resp.ok) continue;
+            const json = await resp.json();
+            const b64 = json?.predictions?.[0]?.bytesBase64Encoded;
+            const mime = json?.predictions?.[0]?.mimeType || 'image/png';
+            if (b64) return `data:${mime};base64,${b64}`;
+          } else {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(activeKey)}`;
+            const resp = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ role: 'user', parts: [{ text: promptText }] }],
+                generationConfig: { responseModalities: ['TEXT', 'IMAGE'] },
+              }),
+            });
+            if (!resp.ok) continue;
+            const json = await resp.json();
+            const parts = json?.candidates?.[0]?.content?.parts || [];
+            const inlinePart = parts.find((p) => p?.inlineData?.data);
+            if (inlinePart) {
+              const mime = inlinePart.inlineData.mimeType || 'image/jpeg';
+              return `data:${mime};base64,${inlinePart.inlineData.data}`;
+            }
+          }
+        } catch (_) {}
+      }
+      return '';
+    }
+
+    function reflectAiImageIntoBlogBody(slotIndex, imageSrc, captionText) {
+      state.aiGeneratedSlotImages[slotIndex] = {
+        dataUrl: imageSrc,
+        caption: captionText || `AI 생성 사진 ${slotIndex}`,
+      };
+
+      const targetCard = el.blogEditableBody.querySelector(`.photo-slot-card[data-photo-index="${slotIndex}"]`);
+      if (targetCard) {
+        const labelText = captionText
+          ? `📷 [사진 ${slotIndex} 삽입 위치: ${captionText}]`
+          : `📷 [사진 ${slotIndex} 삽입 위치]`;
+        targetCard.innerHTML = `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            <span style="font-size:13.5px; font-weight:800; color:#047857;">${escapeHtml(labelText)}</span>
+            <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+              <button type="button" data-copy-ai-slot="${slotIndex}" style="padding:5px 11px; border-radius:8px; background-color:#03C75A; color:#ffffff; font-size:12px; font-weight:800; border:none; cursor:pointer;">📋 사진 ${slotIndex} 복사</button>
+              <button type="button" data-download-ai-slot="${slotIndex}" style="padding:5px 9px; border-radius:8px; background-color:#ffffff; color:#047857; font-size:11.5px; font-weight:800; border:1px solid #6EE7B7; cursor:pointer;">💾 저장</button>
+            </div>
+          </div>
+          <img src="${imageSrc}" alt="사진 ${slotIndex}" style="width:100%; max-height:360px; object-fit:cover; border-radius:10px; display:block;" />
+        `;
+      }
+      updateLiveSeoScoreboard();
+    }
+
+    window.generateAndReflectCoreImage = async function (coreIdx) {
+      const item = state.corePhotoPrompts[coreIdx];
+      if (!item || item.isGenerating) return;
+
+      item.isGenerating = true;
+      renderCoreFourPromptCards();
+
+      try {
+        const seed = Math.floor(Math.random() * 900000) + 100000;
+        const promptForAi = `${item.enPrompt || mapKoreanToEnglishPhotoHint(item.koPrompt)}, realistic lifestyle photography, sharp focus, natural daylight, 4:3, no text, no watermark`;
+
+        // 1차: Gemini 이미지 생성 시도
+        let finalSrc = await tryGeminiDirectImageGen(promptForAi);
+
+        // 2차: Pollinations Flux 실사 AI 이미지 생성 (무료·키 불필요)
+        if (!finalSrc) {
+          const pollUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(promptForAi)}?width=960&height=640&model=flux&nologo=true&seed=${seed}`;
+          const loadedDataUrl = await convertUrlOrBlobToDataUrl(pollUrl);
+          finalSrc = loadedDataUrl || pollUrl;
+        }
+
+        if (!finalSrc) {
+          throw new Error('이미지 생성 응답을 받지 못했습니다.');
+        }
+
+        item.imageUrl = finalSrc;
+        reflectAiImageIntoBlogBody(item.slotIndex, finalSrc, item.koPrompt);
+        showToast(`사진 ${item.slotIndex} 생성 완료! 본문에 바로 반영되었어요 ✨`);
+      } catch (err) {
+        showToast(`이미지 생성에 실패했어요 (${err.message}). 잠시 후 다시 눌러보세요.`, 'error');
+      } finally {
+        item.isGenerating = false;
+        renderCoreFourPromptCards();
+      }
+    };
+
+    window.copyAiSlotImageAsPng = async function (slotIndex) {
+      const record = state.aiGeneratedSlotImages[slotIndex];
+      if (!record || !record.dataUrl) {
+        showToast('먼저 이미지를 생성해 주세요.', 'error');
+        return;
+      }
+
+      if (!navigator.clipboard || typeof navigator.clipboard.write !== 'function' || !window.ClipboardItem) {
+        showToast('현재 브라우저에서는 이미지 직접 복사가 제한돼요. [💾 저장] 버튼을 이용해 주세요 💡', 'info');
+        return;
+      }
+
+      try {
+        const pngBlob = await new Promise((resolve, reject) => {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => {
+            try {
+              const canvas = document.createElement('canvas');
+              canvas.width = img.naturalWidth || 960;
+              canvas.height = img.naturalHeight || 640;
+              canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+              canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('PNG 변환 실패'))), 'image/png');
+            } catch (e) {
+              reject(e);
+            }
+          };
+          img.onerror = () => reject(new Error('이미지 로드 실패'));
+          img.src = record.dataUrl;
+        });
+
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
+        showToast(`AI 사진 ${slotIndex} PNG 복사 완료! 네이버 블로그에 Ctrl+V 하세요 🖼️`);
+      } catch (_) {
+        showToast('브라우저 보안 정책으로 직접 복사가 막혔어요. [💾 저장] 버튼으로 내려받아 올려주세요 💡', 'info');
+      }
+    };
+
+    window.downloadAiSlotImage = function (slotIndex) {
+      const record = state.aiGeneratedSlotImages[slotIndex];
+      if (!record || !record.dataUrl) return;
+      const a = document.createElement('a');
+      a.href = record.dataUrl;
+      a.download = `blog_photo_${slotIndex}.jpg`;
+      a.target = '_blank';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast(`사진 ${slotIndex} 다운로드를 시작했어요 💾`, 'info');
+    };
+
     // =========================================================================
     // 11. 마크업 파싱 & 우측 네이버 블로그 결과 렌더링 (renderPostResult)
     // =========================================================================
@@ -3467,7 +4150,7 @@
             ${
               dataUrl
                 ? `<button type="button" data-copy-uploaded-photo="${photoIndex}" style="padding:5px 11px; border-radius:8px; background-color:#03C75A; color:#ffffff; font-size:12px; font-weight:800; border:none; cursor:pointer; flex-shrink:0;">📋 사진 ${photoIndex} 복사</button>`
-                : ''
+                : `<button type="button" data-gen-inline-slot="${photoIndex}" data-inline-caption="${escapeHtml(captionText || '')}" style="padding:5px 11px; border-radius:8px; background-color:#03C75A; color:#ffffff; font-size:11.5px; font-weight:800; border:none; cursor:pointer; flex-shrink:0;">✨ 이 자리에 AI 이미지 생성</button>`
             }
           </div>
           ${
@@ -3553,19 +4236,27 @@
         el.generatedSourceTag.classList.add('hidden');
       }
 
-      // 상단 사진생성용 텍스트(1~10) 영역 업데이트 (트렌드 10장 생성 시 표시, 사진 리뷰 시 숨김)
-      const promptLinesToShow = Array.isArray(options.photoPromptTexts) && options.photoPromptTexts.length > 0
-        ? options.photoPromptTexts
-        : [];
+      // 핵심 키워드 초기화 (SEO 점수판용)
+      const subjectForUtils = safePost?.summary?.placeName || (Array.isArray(safePost?.titles) ? safePost.titles[0] : '') || '';
+      const firstTagKw = (Array.isArray(safePost?.hashtags) && safePost.hashtags[0])
+        ? String(safePost.hashtags[0]).replace(/^#+/, '').trim()
+        : cleanTitleText(subjectForUtils).split(/\s+/)[0] || '';
+      state.seoTargetKeyword = firstTagKw;
+      if (el.seoTargetKeywordInput) {
+        el.seoTargetKeywordInput.value = firstTagKw;
+      }
 
-      if (el.photoPromptBox && el.photoPromptTextArea) {
-        if (promptLinesToShow.length > 0) {
-          el.photoPromptTextArea.value = promptLinesToShow.join('\n');
-          el.photoPromptBox.classList.remove('hidden');
-        } else {
-          el.photoPromptTextArea.value = '';
-          el.photoPromptBox.classList.add('hidden');
-        }
+      // 1 & 2) 황금 롱테일 키워드 3종 + 썸네일 2줄 카피 3종 렌더링
+      renderLongtailAndThumbnails(safePost, subjectForUtils);
+
+      // 4 & 5) 업로드 사진이 없거나 트렌드 원고일 때 핵심 4장 AI 이미지 프롬프트 & 즉시 생성 카드 렌더링
+      state.aiGeneratedSlotImages = {};
+      if (activePhotos.length === 0) {
+        state.corePhotoPrompts = buildCoreFourPrompts(safePost, subjectForUtils);
+        renderCoreFourPromptCards();
+      } else {
+        state.corePhotoPrompts = [];
+        renderCoreFourPromptCards();
       }
 
       const titles = Array.isArray(safePost.titles) && safePost.titles.length > 0 ? safePost.titles.map(cleanTitleText) : ['추천 블로그 제목'];
@@ -3745,6 +4436,7 @@
       }
 
       el.blogEditableBody.innerHTML = html;
+      updateLiveSeoScoreboard();
 
       // 참고한 실시간 출처 박스 렌더링 (safeSources만 사용)
       if (safeSources.length > 0) {
@@ -3830,17 +4522,128 @@
       }
     });
 
-    if (el.copyAllPhotoPromptsBtn && el.photoPromptTextArea) {
-      el.copyAllPhotoPromptsBtn.addEventListener('click', () => {
-        const allText = (el.photoPromptTextArea.value || '').trim();
-        if (!allText) {
-          showToast('복사할 사진생성용 텍스트가 없어요.', 'error');
+    // 실시간 SEO 점수판: 본문 편집 & 키워드 변경 시 즉시 재계산
+    el.blogEditableBody.addEventListener('input', () => {
+      updateLiveSeoScoreboard();
+    });
+    if (el.seoTargetKeywordInput) {
+      el.seoTargetKeywordInput.addEventListener('input', () => {
+        state.seoTargetKeyword = el.seoTargetKeywordInput.value.trim();
+        updateLiveSeoScoreboard();
+      });
+    }
+
+    // 황금 롱테일 키워드 복사 (개별 & 전체)
+    if (el.longtailKeywordsList) {
+      el.longtailKeywordsList.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-copy-longtail]');
+        if (btn) {
+          const kw = btn.getAttribute('data-copy-longtail') || '';
+          if (kw && copyPlainText(kw)) {
+            if (el.seoTargetKeywordInput) {
+              el.seoTargetKeywordInput.value = kw;
+              state.seoTargetKeyword = kw;
+              updateLiveSeoScoreboard();
+            }
+            showToast(`"${kw}" 복사 완료! SEO 점수판 키워드에도 적용했어요 💎`);
+          }
+        }
+      });
+    }
+    if (el.copyAllLongtailBtn) {
+      el.copyAllLongtailBtn.addEventListener('click', () => {
+        const kws = Array.from(el.longtailKeywordsList.querySelectorAll('button[data-copy-longtail]'))
+          .map((b) => b.getAttribute('data-copy-longtail'))
+          .filter(Boolean);
+        if (kws.length && copyPlainText(kws.join(', '))) {
+          showToast('황금 롱테일 키워드 3종을 모두 복사했어요! 💎');
+        }
+      });
+    }
+
+    // 썸네일 2줄 카피 복사
+    if (el.thumbnailCopiesList) {
+      el.thumbnailCopiesList.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-copy-thumb]');
+        if (btn) {
+          const txt = btn.getAttribute('data-copy-thumb') || '';
+          if (txt && copyPlainText(txt)) {
+            showToast('썸네일 2줄 카피를 복사했어요! 미리캔버스·캔바에 붙여넣으세요 🎯');
+          }
+        }
+      });
+    }
+
+    // 핵심 4장 통합 프롬프트 복사
+    if (el.copyCoreFourPromptBtn && el.photoPromptTextArea) {
+      el.copyCoreFourPromptBtn.addEventListener('click', () => {
+        const combined = buildCombinedFourPromptText(state.corePhotoPrompts, state.currentPost?.summary?.placeName);
+        el.photoPromptTextArea.value = combined;
+        if (copyPlainText(combined)) {
+          showToast('핵심 4장 전용 프롬프트 복사 완료! Gemini·Whisk에 바로 붙여넣으세요 📋');
+        }
+      });
+    }
+
+    // 핵심 4장 일괄 AI 이미지 생성 & 본문 반영
+    if (el.generateAllFourImagesBtn) {
+      el.generateAllFourImagesBtn.addEventListener('click', async () => {
+        if (!state.corePhotoPrompts || state.corePhotoPrompts.length === 0) return;
+        el.generateAllFourImagesBtn.disabled = true;
+        if (el.generateAllFourImagesBtnText) el.generateAllFourImagesBtnText.textContent = '4장 생성 중...';
+        showToast('핵심 4장 AI 이미지를 생성해 본문에 반영하고 있어요... ⏳', 'info');
+        try {
+          await Promise.allSettled(
+            state.corePhotoPrompts.map((_, idx) => window.generateAndReflectCoreImage(idx))
+          );
+          showToast('핵심 4장 이미지 생성 & 본문 반영 완료! ✨');
+        } finally {
+          el.generateAllFourImagesBtn.disabled = false;
+          if (el.generateAllFourImagesBtnText) el.generateAllFourImagesBtnText.textContent = '핵심 4장 일괄 생성';
+        }
+      });
+    }
+
+    // 핵심 4장 개별 카드 이벤트 위임 (프롬프트 수정 / 즉시 생성 / 복사)
+    if (el.coreFourPromptGrid) {
+      el.coreFourPromptGrid.addEventListener('input', (e) => {
+        const inp = e.target.closest('input[data-core-prompt-input]');
+        if (inp) {
+          const idx = Number(inp.getAttribute('data-core-prompt-input'));
+          if (state.corePhotoPrompts[idx]) {
+            state.corePhotoPrompts[idx].koPrompt = inp.value;
+            state.corePhotoPrompts[idx].enPrompt = `${mapKoreanToEnglishPhotoHint(inp.value)}, realistic editorial photo, natural lighting, no text, no watermark`;
+            if (el.photoPromptTextArea) {
+              el.photoPromptTextArea.value = buildCombinedFourPromptText(state.corePhotoPrompts, state.currentPost?.summary?.placeName);
+            }
+          }
+        }
+      });
+
+      el.coreFourPromptGrid.addEventListener('click', (e) => {
+        const genBtn = e.target.closest('button[data-gen-core-img]');
+        if (genBtn) {
+          e.preventDefault();
+          const idx = Number(genBtn.getAttribute('data-gen-core-img'));
+          if (!Number.isNaN(idx)) window.generateAndReflectCoreImage(idx);
           return;
         }
-        if (copyPlainText(allText)) {
-          showToast('사진생성용 텍스트 1~10 전체를 복사했어요! 📋');
-        } else {
-          showToast('복사에 실패했어요. 텍스트 상자를 선택해 직접 복사해 주세요.', 'error');
+        const copyAiBtn = e.target.closest('button[data-copy-ai-slot]');
+        if (copyAiBtn) {
+          e.preventDefault();
+          const slotIdx = Number(copyAiBtn.getAttribute('data-copy-ai-slot'));
+          if (!Number.isNaN(slotIdx)) window.copyAiSlotImageAsPng(slotIdx);
+          return;
+        }
+        const copyPromptBtn = e.target.closest('button[data-copy-single-prompt]');
+        if (copyPromptBtn) {
+          e.preventDefault();
+          const idx = Number(copyPromptBtn.getAttribute('data-copy-single-prompt'));
+          const item = state.corePhotoPrompts[idx];
+          if (item && copyPlainText(`${item.koPrompt}
+(EN: ${item.enPrompt})`)) {
+            showToast(`${item.role} 프롬프트를 복사했어요! 📋`);
+          }
         }
       });
     }
@@ -4244,13 +5047,65 @@
       }
     });
 
-    el.blogEditableBody.addEventListener('click', (e) => {
+    el.blogEditableBody.addEventListener('click', async (e) => {
       const photoCopyBtn = e.target.closest('button[data-copy-uploaded-photo]');
       if (photoCopyBtn) {
         e.preventDefault();
         e.stopPropagation();
         const idx = Number(photoCopyBtn.getAttribute('data-copy-uploaded-photo'));
         if (!Number.isNaN(idx)) window.copyUploadedPhotoAsPng(idx);
+        return;
+      }
+
+      const aiCopyBtn = e.target.closest('button[data-copy-ai-slot]');
+      if (aiCopyBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const slotIdx = Number(aiCopyBtn.getAttribute('data-copy-ai-slot'));
+        if (!Number.isNaN(slotIdx)) window.copyAiSlotImageAsPng(slotIdx);
+        return;
+      }
+
+      const aiDownloadBtn = e.target.closest('button[data-download-ai-slot]');
+      if (aiDownloadBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const slotIdx = Number(aiDownloadBtn.getAttribute('data-download-ai-slot'));
+        if (!Number.isNaN(slotIdx)) window.downloadAiSlotImage(slotIdx);
+        return;
+      }
+
+      const inlineGenBtn = e.target.closest('button[data-gen-inline-slot]');
+      if (inlineGenBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const slotIdx = Number(inlineGenBtn.getAttribute('data-gen-inline-slot'));
+        const cap = inlineGenBtn.getAttribute('data-inline-caption') || `블로그 장면 ${slotIdx}`;
+        const existingCoreIdx = state.corePhotoPrompts.findIndex((c) => c.slotIndex === slotIdx);
+        if (existingCoreIdx !== -1) {
+          window.generateAndReflectCoreImage(existingCoreIdx);
+          return;
+        }
+        inlineGenBtn.disabled = true;
+        inlineGenBtn.textContent = '⏳ 생성 중...';
+        try {
+          const seed = Math.floor(Math.random() * 900000) + 100000;
+          const promptForAi = `${mapKoreanToEnglishPhotoHint(cap)}, realistic editorial blog photo, natural light, 4:3, no text, no watermark`;
+          let finalSrc = await tryGeminiDirectImageGen(promptForAi);
+          if (!finalSrc) {
+            const pollUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(promptForAi)}?width=960&height=640&model=flux&nologo=true&seed=${seed}`;
+            const loadedDataUrl = await convertUrlOrBlobToDataUrl(pollUrl);
+            finalSrc = loadedDataUrl || pollUrl;
+          }
+          if (finalSrc) {
+            reflectAiImageIntoBlogBody(slotIdx, finalSrc, cap);
+            showToast(`사진 ${slotIdx} 생성 완료! 본문에 바로 반영되었어요 ✨`);
+          }
+        } catch (err) {
+          showToast('이미지 생성에 실패했어요. 잠시 후 다시 시도해 주세요.', 'error');
+          inlineGenBtn.disabled = false;
+          inlineGenBtn.textContent = '✨ 이 자리에 AI 이미지 생성';
+        }
       }
     });
 

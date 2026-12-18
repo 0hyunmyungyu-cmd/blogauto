@@ -259,9 +259,9 @@
               <div class="flex items-center gap-2">
                 <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 text-xs font-extrabold flex items-center justify-center">1</span>
                 <h2 class="text-base font-extrabold text-slate-900">사진 업로드</h2>
-                <span class="text-xs font-medium text-slate-400">(최대 20장)</span>
+                <span class="text-xs font-medium text-slate-400">(무제한)</span>
               </div>
-              <span id="photoCountLabel" class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 px-2.5 py-1 rounded-full">0 / 20</span>
+              <span id="photoCountLabel" class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 px-2.5 py-1 rounded-full">0장</span>
             </div>
 
             <!-- 드래그 앤 드롭 영역 -->
@@ -731,7 +731,7 @@
                   <h4 class="text-sm font-extrabold text-slate-800">탭 1. 사진·방문 리뷰</h4>
                 </div>
                 <p class="text-xs text-slate-500 leading-relaxed">
-                  사진(최대 20장)과 상호·주소·동행인을 넣으면 <strong>아빠의 꼼꼼한 리뷰노트</strong> 스타일로 실감 나는 후기를 써줘요.
+                  사진(무제한)과 상호·주소·동행인을 넣으면 <strong>아빠의 꼼꼼한 리뷰노트</strong> 스타일로 실감 나는 후기를 써줘요.
                 </p>
               </div>
               <div class="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-200/80 space-y-1.5">
@@ -1023,7 +1023,7 @@
     // =========================================================================
     // 1. 상수 및 전역 상태 (Strict Scope)
     // =========================================================================
-    const MAX_PHOTOS = 20;
+    const MAX_PHOTOS = Infinity; // 무제한 업로드
     const MAX_HISTORY = 5;
     const API_KEY_STORAGE_KEY = 'gemini_api_key';
     const HISTORY_STORAGE_KEY = 'naver_blog_gen_history_v4';
@@ -1197,6 +1197,14 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    function cleanTitleText(rawTitle) {
+      return String(rawTitle == null ? '' : rawTitle)
+        .replace(/\[\[(.+?)\]\]/g, '$1')
+        .replace(/==(.+?)==/g, '$1')
+        .replace(/\*\*(.+?)\*\*/g, '$1')
+        .trim();
     }
 
     function showToast(message, type = 'success') {
@@ -1845,24 +1853,14 @@
         return;
       }
 
-      const remaining = MAX_PHOTOS - state.photos.length;
-      if (remaining <= 0) {
-        showToast(`사진은 최대 ${MAX_PHOTOS}장까지 업로드할 수 있어요.`, 'error');
-        return;
-      }
-
-      const targetFiles = files.slice(0, remaining);
-      if (files.length > remaining) {
-        showToast(`최대 ${MAX_PHOTOS}장 제한으로 ${remaining}장만 추가했어요.`, 'info');
-      }
-
-      for (let i = 0; i < targetFiles.length; i++) {
-        const file = targetFiles[i];
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
         try {
           const compressed = await compressImageFile(file, 800, 0.78);
           state.photos.push({
             id: `p_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
             name: file.name,
+            file: file,
             dataUrl: compressed.dataUrl,
             base64: compressed.base64,
             caption: '',
@@ -1876,7 +1874,7 @@
     }
 
     function renderPhotoGrid() {
-      el.photoCountLabel.textContent = `${state.photos.length} / ${MAX_PHOTOS}`;
+      el.photoCountLabel.textContent = `${state.photos.length}장`;
 
       if (state.photos.length === 0) {
         el.photoGrid.classList.add('hidden');
@@ -2166,10 +2164,11 @@
 1. 말투/스타일: ${inputs.tone} (${getToneInstruction(inputs.tone)})
 2. 사진 분석: 첨부된 사진의 비주얼, 색감, 분위기, 구성, 디테일을 본문에 자연스럽게 녹여라.
 3. 모바일 가독성: 모든 paragraphs 항목은 1~2문장(40~90자 이내)의 짧은 호흡으로 작성해라.
-4. 강조 마크업 문법(적극 활용):
+4. 강조 마크업 문법(본문 paragraphs에만 적극 활용, titles 제목에는 절대 사용 금지):
    - 굵은 글씨: **텍스트**
    - 노란 형광펜 강조(섹션당 1~2회): ==텍스트==
    - 네이버 그린 강조(상호·메뉴·핵심 키워드): [[텍스트]]
+   - 주의: 추천 제목(titles)에는 [[ ]], == ==, ** ** 기호를 절대 넣지 말고 깔끔한 순수 텍스트로만 작성해라.
 5. 사진 배치: 업로드 사진이 ${photoCount}장이라면 1~${photoCount}번을 섹션에 빠짐없이 배치(최소 ${Math.max(4, photoCount)}개 섹션). 사진이 0장이면 photoIndex는 0으로 두고 알찬 4개 섹션으로 구성.
 6. 체크리스트(checklist): 방문/구매 전 꼭 확인할 핵심 포인트 3~4개.
 7. 해시태그(hashtags): 검색 유입에 강한 세부 키워드 10~14개.
@@ -2660,10 +2659,11 @@
 [작성 규칙]
 1. 말투/스타일: ${state.tone} (${getToneInstruction(state.tone)})
 2. 모바일 가독성: 모든 paragraphs 배열 항목은 1~2문장(40~90자 이내)의 짧은 호흡으로 경쾌하게 끊어라.
-3. 강조 마크업 문법(적극 활용):
+3. 강조 마크업 문법(본문 paragraphs에만 적극 활용, titles 제목에는 절대 사용 금지):
    - 굵은 글씨: **텍스트**
    - 노란 형광펜 강조(섹션당 1~2회): ==텍스트==
    - 네이버 그린 강조(핵심 키워드·제품명·수치): [[텍스트]]
+   - 주의: 추천 제목(titles)에는 [[ ]], == ==, ** ** 기호를 절대 넣지 말고 깔끔한 순수 텍스트로만 작성해라.
 4. 구조(사진 10장 분량에 맞춘 넉넉하고 충실한 장문 포스팅):
    - 추천 제목 3개 (SEO 핵심 키워드 앞배치 + 클릭 유도 훅)
    - 도입부 3~4문단 (지금 왜 이 주제가 핫한지 공감 + 글에서 다룰 핵심 요약)
@@ -3462,8 +3462,13 @@
           contenteditable="false"
           style="display:${showMarker ? 'block' : 'none'}; margin:20px 0; padding:12px 14px; background-color:#F0FDF4; border:1.5px dashed #34D399; border-radius:12px;"
         >
-          <div style="margin-bottom:${dataUrl ? '10px' : '0'};">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:${dataUrl ? '10px' : '0'};">
             <span style="font-size:13.5px; font-weight:800; color:#047857;">${escapeHtml(labelText)}</span>
+            ${
+              dataUrl
+                ? `<button type="button" data-copy-uploaded-photo="${photoIndex}" style="padding:5px 11px; border-radius:8px; background-color:#03C75A; color:#ffffff; font-size:12px; font-weight:800; border:none; cursor:pointer; flex-shrink:0;">📋 사진 ${photoIndex} 복사</button>`
+                : ''
+            }
           </div>
           ${
             dataUrl
@@ -3473,6 +3478,58 @@
         </div>
       `;
     }
+
+    /**
+     * 네이버 스마트에디터 ONE 호환 순수 PNG 이미지 클립보드 복사 (data: URL HTML 차단 우회)
+     */
+    window.copyUploadedPhotoAsPng = async function (photoIndex) {
+      const photoObj = state.photos[photoIndex - 1];
+      if (!photoObj || (!photoObj.file && !photoObj.dataUrl)) {
+        showToast('복사할 원본 사진을 찾지 못했어요.', 'error');
+        return;
+      }
+
+      if (!navigator.clipboard || typeof navigator.clipboard.write !== 'function' || !window.ClipboardItem) {
+        showToast('현재 브라우저에서는 이미지 직접 복사가 제한되어 있어요. 원본 파일을 직접 첨부해 주세요 💡', 'info');
+        return;
+      }
+
+      let objectUrl = '';
+      try {
+        const imgSrc = photoObj.file ? (objectUrl = URL.createObjectURL(photoObj.file)) : photoObj.dataUrl;
+        const pngBlob = await new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const canvas = document.createElement('canvas');
+              canvas.width = img.naturalWidth || img.width;
+              canvas.height = img.naturalHeight || img.height;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0);
+              canvas.toBlob((blob) => {
+                if (blob) resolve(blob);
+                else reject(new Error('PNG 변환 실패'));
+              }, 'image/png');
+            } catch (e) {
+              reject(e);
+            }
+          };
+          img.onerror = () => reject(new Error('이미지 로드 실패'));
+          img.src = imgSrc;
+        });
+
+        await navigator.clipboard.write([
+          new ClipboardItem({ 'image/png': pngBlob }),
+        ]);
+        showToast(`사진 ${photoIndex} 원본 화질 PNG 복사 완료! 네이버 블로그에 Ctrl+V 하세요 🖼️`);
+      } catch (err) {
+        showToast('사진 복사에 실패했어요. HTTPS 주소(GitHub Pages)의 Chrome/Edge에서 이용해 주세요.', 'error');
+      } finally {
+        if (objectUrl) {
+          try { URL.revokeObjectURL(objectUrl); } catch (_) {}
+        }
+      }
+    };
 
     /**
      * 결과 원고와 실시간 출처 배열(sources = [])을 명시적으로 받아 렌더링
@@ -3511,7 +3568,7 @@
         }
       }
 
-      const titles = Array.isArray(safePost.titles) && safePost.titles.length > 0 ? safePost.titles : ['추천 블로그 제목'];
+      const titles = Array.isArray(safePost.titles) && safePost.titles.length > 0 ? safePost.titles.map(cleanTitleText) : ['추천 블로그 제목'];
       renderTitleChoices(titles);
 
       const selectedTitle = titles[state.selectedTitleIndex] || titles[0];
@@ -3749,7 +3806,7 @@
 
     window.selectTitle = function (idx) {
       if (!state.currentPost) return;
-      const titles = Array.isArray(state.currentPost.titles) ? state.currentPost.titles : [];
+      const titles = Array.isArray(state.currentPost.titles) ? state.currentPost.titles.map(cleanTitleText) : [];
       if (!titles[idx]) return;
       state.selectedTitleIndex = idx;
       renderTitleChoices(titles);
@@ -3759,7 +3816,7 @@
     };
 
     window.copySpecificTitle = function (idx) {
-      const txt = state.currentPost?.titles?.[idx] || '';
+      const txt = cleanTitleText(state.currentPost?.titles?.[idx] || '');
       if (txt && copyPlainText(txt)) {
         showToast(`추천 제목 ${idx + 1}번을 복사했어요! 📋`);
       }
@@ -3767,7 +3824,7 @@
 
     el.copySelectedTitleBtn.addEventListener('click', () => {
       const titleNode = el.blogEditableBody.querySelector('[data-block="post-title"] p');
-      const txt = titleNode?.textContent?.trim() || state.currentPost?.titles?.[state.selectedTitleIndex] || '';
+      const txt = cleanTitleText(titleNode?.textContent?.trim() || state.currentPost?.titles?.[state.selectedTitleIndex] || '');
       if (txt && copyPlainText(txt)) {
         showToast('선택된 제목을 복사했어요! 📋');
       }
@@ -4084,7 +4141,7 @@
                 </div>
               </div>
               <h4 class="text-sm font-extrabold text-slate-900 mb-1 truncate">${escapeHtml(subject)}</h4>
-              <p class="text-xs text-slate-500 mb-3 line-clamp-2">${escapeHtml(item.post?.titles?.[0] || '')}</p>
+              <p class="text-xs text-slate-500 mb-3 line-clamp-2">${escapeHtml(cleanTitleText(item.post?.titles?.[0] || ''))}</p>
               <button
                 type="button"
                 onclick="restoreHistoryItem('${item.id}')"
@@ -4184,6 +4241,16 @@
         e.preventDefault();
         const idx = Number(copyBtn.getAttribute('data-copy-title-idx'));
         if (!Number.isNaN(idx)) window.copySpecificTitle(idx);
+      }
+    });
+
+    el.blogEditableBody.addEventListener('click', (e) => {
+      const photoCopyBtn = e.target.closest('button[data-copy-uploaded-photo]');
+      if (photoCopyBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const idx = Number(photoCopyBtn.getAttribute('data-copy-uploaded-photo'));
+        if (!Number.isNaN(idx)) window.copyUploadedPhotoAsPng(idx);
       }
     });
 

@@ -865,16 +865,16 @@
               </div>
             </div>
 
-            <!-- [유틸리티 4 & 5] 본문 전체 사진 프롬프트 & Gemini API 즉시 이미지 생성·본문 반영 -->
+            <!-- [유틸리티 4 & 5] 본문 전체 무료 실사 사진 자동 검색 & 본문 즉시 삽입 -->
             <div id="photoPromptBox" class="hidden p-5 sm:p-6 bg-amber-50/50 border-b border-slate-200/80 space-y-3.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="space-y-0.5">
                   <span class="text-xs sm:text-sm font-extrabold text-amber-950 flex items-center gap-1.5">
-                    <span>🎨</span>
-                    <span id="photoPromptBoxTitle">본문 전체 사진 프롬프트 &amp; Gemini 즉시 생성</span>
+                    <span>📸</span>
+                    <span id="photoPromptBoxTitle">무료 실사 사진 자동 넣기 &amp; 본문 반영</span>
                   </span>
                   <p class="text-[11px] text-amber-800/80">
-                    외부 사이트 이동 없이 <strong>Gemini 이미지 API</strong>로 바로 생성해 본문의 각 사진 자리에 즉시 삽입합니다.
+                    결제·한도 걱정 없는 <strong>무료 실사 사진 API(Pexels · Openverse · Wikimedia)</strong>로 고화질 실사 사진을 찾아 본문에 즉시 삽입합니다.
                   </p>
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5">
@@ -883,8 +883,8 @@
                     id="generateAllFourImagesBtn"
                     class="px-3 py-1.5 rounded-xl text-xs font-extrabold text-white bg-gradient-to-r from-[#03C75A] to-emerald-600 hover:from-[#02b350] hover:to-emerald-700 active:scale-[0.98] transition flex items-center gap-1.5 shadow-sm disabled:opacity-60"
                   >
-                    <span>✨</span>
-                    <span id="generateAllFourImagesBtnText">전체 사진 생성 &amp; 본문 반영</span>
+                    <span>📸</span>
+                    <span id="generateAllFourImagesBtnText">전체 실사 사진 자동 넣기</span>
                   </button>
                   <button
                     type="button"
@@ -1068,6 +1068,25 @@
           </div>
         </div>
 
+        <!-- 무료 실사 사진 Pexels API 키 (선택 사항) -->
+        <div class="pt-3 border-t border-slate-200/80 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="pexelsApiKeyInput" class="block text-xs font-extrabold text-slate-700">
+              📸 Pexels 무료 실사 사진 API 키 <span class="text-emerald-600 font-bold">(선택 · 없어도 무료 사진 자동 작동)</span>
+            </label>
+          </div>
+          <input
+            type="password"
+            id="pexelsApiKeyInput"
+            placeholder="비워둬도 Openverse·Wikimedia로 무료 검색됩니다"
+            autocomplete="off"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#03C75A] focus:ring-2 focus:ring-emerald-100 outline-none text-xs font-mono transition"
+          />
+          <p class="text-[11px] text-slate-500 leading-relaxed">
+            더 감성적인 고화질 상업용 실사 사진을 원하시면 <a href="https://www.pexels.com/api/" target="_blank" rel="noopener noreferrer" class="text-emerald-700 font-bold underline">pexels.com/api</a>에서 무료 키를 발급해 넣어두세요(시간당 200회 무료).
+          </p>
+        </div>
+
         <!-- 연결 테스트 결과 영역 -->
         <div id="apiKeyTestResult" class="hidden rounded-xl p-3 text-xs font-bold leading-relaxed"></div>
 
@@ -1133,6 +1152,7 @@
     const MAX_PHOTOS = Infinity; // 무제한 업로드
     const MAX_HISTORY = 5;
     const API_KEY_STORAGE_KEY = 'gemini_api_key';
+    const PEXELS_KEY_STORAGE_KEY = 'pexels_api_key';
     const HISTORY_STORAGE_KEY = 'naver_blog_gen_history_v4';
     const LEGACY_HISTORY_KEYS = ['naver_blog_gen_history_v3', 'naver_blog_gen_history_v2'];
     const FIXED_OUTRO_STORAGE_KEY = 'naver_blog_gen_fixed_outro';
@@ -1156,6 +1176,9 @@
       activeTab: 'photo', // 'photo' | 'trend'
       mode: 'ai', // 'ai' | 'offline'
       userApiKey: '',
+      pexelsApiKey: '',
+      stockPhotoCache: {},
+      usedStockPhotoUrls: new Set(),
 
       // 탭 1 상태
       photos: [], // [{ id, name, dataUrl, base64, caption }]
@@ -1299,6 +1322,7 @@
       selectPresetKeyBtn: document.getElementById('selectPresetKeyBtn'),
       presetKeyStatusBadge: document.getElementById('presetKeyStatusBadge'),
       apiKeyInput: document.getElementById('apiKeyInput'),
+      pexelsApiKeyInput: document.getElementById('pexelsApiKeyInput'),
       toggleApiKeyVisibilityBtn: document.getElementById('toggleApiKeyVisibilityBtn'),
       apiKeyTestResult: document.getElementById('apiKeyTestResult'),
       testApiKeyBtn: document.getElementById('testApiKeyBtn'),
@@ -1841,6 +1865,7 @@
 
     function openApiKeyModal() {
       el.apiKeyInput.value = state.userApiKey;
+      if (el.pexelsApiKeyInput) el.pexelsApiKeyInput.value = state.pexelsApiKey;
       el.apiKeyInput.type = 'password';
       el.toggleApiKeyVisibilityBtn.textContent = '보기';
       el.apiKeyTestResult.classList.add('hidden');
@@ -1871,10 +1896,16 @@
 
     el.saveApiKeyBtn.addEventListener('click', () => {
       const val = el.apiKeyInput.value.trim();
+      const pexelsVal = el.pexelsApiKeyInput ? el.pexelsApiKeyInput.value.trim() : '';
       persistApiKey(val);
+      state.pexelsApiKey = pexelsVal;
+      try {
+        if (pexelsVal) localStorage.setItem(PEXELS_KEY_STORAGE_KEY, pexelsVal);
+        else localStorage.removeItem(PEXELS_KEY_STORAGE_KEY);
+      } catch (_) {}
       setAppMode('ai');
       closeApiKeyModal();
-      showToast(val ? 'Gemini API 키가 저장되었습니다! (AI 연결됨)' : 'API 키를 비워두었습니다.', val ? 'success' : 'info');
+      showToast(val ? 'API 키 설정이 저장되었습니다! ✨' : 'API 키를 비워두었습니다.', val ? 'success' : 'info');
     });
 
     el.selectPresetKeyBtn.addEventListener('click', () => {
@@ -3833,7 +3864,7 @@
       if (!charOk) tips.push(`공백 제외 ${(1500 - charNoSpace).toLocaleString()}자 정도 더 보강하면 검색 노출에 유리해요.`);
       if (targetKw && kwCount < 4) tips.push(`"${targetKw}" 키워드를 본문에 ${4 - kwCount}회 더 자연스럽게 넣어보세요.`);
       else if (targetKw && kwCount > 8) tips.push(`"${targetKw}" 키워드가 ${kwCount}회로 다소 많아 4~6회 수준으로 줄이면 자연스러워요.`);
-      if (imgCount === 0) tips.push('아래 [✨ 전체 사진 생성 & 본문 반영]으로 AI 이미지를 본문에 바로 채워 넣을 수 있어요.');
+      if (imgCount === 0) tips.push('아래 [📸 전체 실사 사진 자동 넣기]로 무료 고화질 실사 사진을 본문에 바로 채워 넣을 수 있어요.');
       el.seoFeedbackText.textContent = tips.length > 0 ? `💡 코칭: ${tips.join(' ')}` : '✨ 글자 수, 핵심 키워드 밀도, 서식·이미지 구성이 네이버 상위 노출 기준에 딱 맞습니다!';
     }
 
@@ -3848,7 +3879,7 @@
 
       el.photoPromptBox.classList.remove('hidden');
       if (el.photoPromptBoxTitle) {
-        el.photoPromptBoxTitle.textContent = `본문 전체 사진 프롬프트 & Gemini 즉시 생성 (총 ${list.length}장)`;
+        el.photoPromptBoxTitle.textContent = `무료 실사 사진 자동 넣기 & 본문 반영 (총 ${list.length}장)`;
       }
       if (el.photoPromptTextArea) {
         el.photoPromptTextArea.value = buildCombinedFourPromptText(list, state.currentPost?.summary?.placeName);
@@ -3888,8 +3919,8 @@
                 ${item.isGenerating ? 'disabled' : ''}
                 class="flex-1 py-2 px-2.5 rounded-xl bg-[#03C75A] hover:bg-[#02b350] text-white text-[11px] font-extrabold transition disabled:opacity-60 flex items-center justify-center gap-1"
               >
-                <span>${item.isGenerating ? '⏳' : '✨'}</span>
-                <span>${item.isGenerating ? 'Gemini 생성 중...' : (item.imageUrl ? '다시 생성·본문 반영' : '이미지 생성 & 본문 반영')}</span>
+                <span>${item.isGenerating ? '⏳' : (item.imageUrl ? '🔄' : '📸')}</span>
+                <span>${item.isGenerating ? '사진 검색 중...' : (item.imageUrl ? '🔄 다른 사진으로 교체' : '📸 실사 사진 넣기')}</span>
               </button>
               ${
                 item.imageUrl
@@ -3940,72 +3971,184 @@
       });
     }
 
-    async function tryGeminiDirectImageGen(promptText) {
-      const activeKey = state.userApiKey.trim() || runtimeApiKey;
-      if (!activeKey) {
-        return { dataUrl: '', error: '상단 [⚙️ API 키 설정]에서 Gemini API 키를 먼저 등록해 주세요.' };
-      }
+    /**
+     * 한글 장면 설명/영문 힌트를 무료 실사 사진 API(Pexels/Openverse/Wikimedia)에 최적화된
+     * 간결한 2~3단어 영문 검색어 목록으로 변환 (1순위 구체어 -> 2순위 확장어 -> 3순위 범용어)
+     */
+    function buildStockSearchQueries(koPrompt, enPrompt, subjectText) {
+      const combined = `${koPrompt || ''} ${subjectText || ''}`;
+      const queries = [];
 
-      // 최신 Gemini API 네이티브 이미지 생성 모델 (Nano Banana 2 / 2.1 / 3) 우선 순차 시도
-      const models = [
-        'gemini-3.1-flash-image',
-        'gemini-3.1-flash-lite-image',
-        'gemini-nano-banana-2.1',
-        'gemini-nano-banana-3',
-        'gemini-3.1-flash-image-preview',
+      const rules = [
+        [/보일러|온도조절기|외출모드|예약모드|컨트롤러/, ['home thermostat', 'heating control panel', 'cozy winter living room']],
+        [/난방|가스비|고지서|온돌/, ['cozy winter living room', 'warm home interior', 'winter apartment']],
+        [/결로|창문|물방울|뽁뽁이|단열|커튼|베란다/, ['condensation window winter', 'apartment window curtain', 'modern living room window']],
+        [/온습도계|습도|가습기|실내복/, ['humidifier home interior', 'indoor thermometer cozy room', 'warm living room']],
+        [/크리스마스|케이크|홈파티|와인|치즈/, ['christmas cake dessert', 'holiday dinner table', 'cozy home party food']],
+        [/온천|노천탕|스파|가족탕/, ['hot spring spa winter', 'outdoor onsen bath', 'luxury spa resort']],
+        [/건강검진|병원|금식|의료|감기/, ['medical health checkup', 'doctor stethoscope clinic', 'healthy lifestyle morning']],
+        [/로봇청소기|청소기|청소/, ['robot vacuum cleaner', 'clean modern living room', 'wooden floor apartment']],
+        [/마우스|키보드|데스크|태블릿|충전기|노트북/, ['modern laptop desk setup', 'minimal workspace coffee', 'computer keyboard mouse']],
+        [/맛집|피자|파스타|훠궈|고기|한우|샤브샤브|밀키트|음식|식당/, ['delicious restaurant food table', 'asian hotpot soup food', 'cafe brunch table']],
+        [/카페|베이커리|커피|빵|디저트/, ['bakery cafe coffee bread', 'cozy coffee shop interior', 'artisan pastry table']],
+        [/풀빌라|숙소|호텔|호캉스|리조트|여행|항공권|달력|연휴|해변/, ['luxury resort pool hotel', 'travel planning laptop calendar', 'family beach sunset vacation']],
+        [/캠핑|글램핑|차박/, ['winter camping tent', 'cozy glamping outdoors', 'campfire nature']],
+        [/연말정산|카드|포인트|재테크|소득공제|계산/, ['credit card laptop finance', 'desk calculator notebook', 'home office planning']],
+        [/자동차|배터리|타이어|와이퍼|운전/, ['car winter snow maintenance', 'car dashboard driving', 'automobile tire wheel']],
+        [/패딩|세탁|건조기|옷장|수납|주방|싱크대|정리|욕실/, ['organized modern kitchen', 'clean laundry room', 'minimalist home interior']],
       ];
-      let lastErrorMsg = '';
 
-      for (let i = 0; i < models.length; i++) {
-        const m = models[i];
-        try {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`;
-          const resp = await fetch(url, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'x-goog-api-key': activeKey,
-            },
-            body: JSON.stringify({
-              contents: [{ role: 'user', parts: [{ text: promptText }] }],
-              generationConfig: {
-                responseModalities: ['IMAGE'],
-              },
-            }),
+      rules.forEach(([regex, qs]) => {
+        if (regex.test(combined)) {
+          qs.forEach((q) => {
+            if (!queries.includes(q)) queries.push(q);
           });
+        }
+      });
 
-          if (!resp.ok) {
-            const errJson = await resp.json().catch(() => ({}));
-            lastErrorMsg = errJson?.error?.message || `HTTP ${resp.status}`;
-            if (resp.status === 401 || resp.status === 403) {
-              return { dataUrl: '', error: `API 권한 오류(${resp.status}): ${lastErrorMsg}` };
-            }
-            if (resp.status === 429) {
-              return { dataUrl: '', error: 'Gemini 이미지 API 사용량 한도(429)를 초과했습니다. Google AI Studio 결제/할당량을 확인해 주세요.' };
-            }
-            continue;
-          }
-
-          const json = await resp.json();
-          const parts = json?.candidates?.[0]?.content?.parts || [];
-          const inlinePart = parts.find((p) => p?.inlineData?.data);
-          if (inlinePart) {
-            const mime = inlinePart.inlineData.mimeType || 'image/png';
-            return { dataUrl: `data:${mime};base64,${inlinePart.inlineData.data}`, error: '' };
-          }
-          lastErrorMsg = '응답에 이미지 데이터가 포함되지 않았습니다.';
-        } catch (err) {
-          lastErrorMsg = err?.message || '네트워크 오류';
+      // enPrompt에서 핵심 명사 2~3단어 추출 (긴 AI 명령문 제거)
+      if (enPrompt && typeof enPrompt === 'string') {
+        const cleanedEn = enPrompt
+          .replace(/\b(clean|realistic|editorial|photograph|photo|of|the|in|on|with|and|for|a|an|no|text|watermark|natural|light|lighting|daylight|high|resolution|scene|korean|blog|lifestyle|soft|warm|cozy|modern|bright|close-up|practical|real-life|final)\b/gi, ' ')
+          .replace(/[^a-zA-Z\s]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+        const tokens = cleanedEn.split(' ').filter((w) => w.length >= 3).slice(0, 3);
+        if (tokens.length >= 2) {
+          const derived = tokens.join(' ');
+          if (!queries.includes(derived)) queries.unshift(derived);
         }
       }
 
-      return { dataUrl: '', error: lastErrorMsg || 'Gemini 이미지 생성에 실패했습니다.' };
+      if (queries.length === 0) {
+        queries.push('modern cozy home interior', 'lifestyle daily routine', 'minimalist desk coffee');
+      }
+
+      return queries.slice(0, 4);
     }
 
-    function reflectAiImageIntoBlogBody(slotIndex, imageSrc, captionText) {
+    async function searchPexelsStockPhotos(query, apiKey) {
+      if (!apiKey) return [];
+      try {
+        const url = `https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&per_page=15&orientation=landscape`;
+        const resp = await fetch(url, {
+          headers: { Authorization: apiKey },
+        });
+        if (!resp.ok) return [];
+        const json = await resp.json();
+        return (json?.photos || [])
+          .map((p) => ({
+            url: p?.src?.large || p?.src?.medium || '',
+            source: 'Pexels',
+            credit: p?.photographer || 'Pexels',
+          }))
+          .filter((item) => Boolean(item.url));
+      } catch (_) {
+        return [];
+      }
+    }
+
+    async function searchOpenverseStockPhotos(query) {
+      try {
+        const url = `https://api.openverse.org/v1/images/?q=${encodeURIComponent(query)}&license_type=commercial&page_size=15&aspect_ratio=wide`;
+        const resp = await fetch(url, { headers: { Accept: 'application/json' } });
+        if (!resp.ok) return [];
+        const json = await resp.json();
+        return (json?.results || [])
+          .filter((r) => {
+            const imgUrl = String(r?.url || '');
+            return imgUrl.startsWith('https://') && /\.(jpe?g|png|webp)(\?|$)/i.test(imgUrl) && (Number(r?.width) || 600) >= 500;
+          })
+          .map((r) => ({
+            url: r.url,
+            source: 'Openverse',
+            credit: r?.creator || 'Openverse CC',
+          }));
+      } catch (_) {
+        return [];
+      }
+    }
+
+    async function searchWikimediaStockPhotos(query) {
+      try {
+        const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=20&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=960&format=json&origin=*&gsrsearch=${encodeURIComponent(query + ' filetype:bitmap')}`;
+        const resp = await fetch(url);
+        if (!resp.ok) return [];
+        const json = await resp.json();
+        const pages = Object.values(json?.query?.pages || {});
+        const candidates = [];
+        pages.forEach((page) => {
+          const info = page?.imageinfo?.[0];
+          if (!info) return;
+          const mime = String(info.mime || '');
+          const w = Number(info.width || 0);
+          const h = Number(info.height || 0);
+          const title = String(page.title || '');
+          if (!/^image\/(jpeg|png)$/i.test(mime)) return;
+          if (w < 500 || h < 300) return;
+          if (w / h < 0.9 || w / h > 2.4) return;
+          if (/logo|icon|map|flag|diagram|chart|coat of arms|emblem|seal|stamp/i.test(title)) return;
+          const thumbOrUrl = info.thumburl || info.url;
+          if (thumbOrUrl && thumbOrUrl.startsWith('https://')) {
+            candidates.push({
+              url: thumbOrUrl,
+              source: 'Wikimedia',
+              credit: 'Wikimedia Commons',
+            });
+          }
+        });
+        return candidates;
+      } catch (_) {
+        return [];
+      }
+    }
+
+    async function fetchFreeStockPhoto(koPrompt, enPrompt, subjectText) {
+      const queries = buildStockSearchQueries(koPrompt, enPrompt, subjectText);
+      const pexelsKey = (state.pexelsApiKey || '').trim();
+
+      for (let qIdx = 0; qIdx < queries.length; qIdx++) {
+        const q = queries[qIdx];
+        const cacheKey = `${pexelsKey ? 'px' : 'free'}:${q.toLowerCase()}`;
+        let pool = state.stockPhotoCache[cacheKey];
+
+        if (!Array.isArray(pool) || pool.length === 0) {
+          pool = [];
+          // 1순위: Pexels 공식 API (키 등록 시)
+          if (pexelsKey) {
+            pool = await searchPexelsStockPhotos(q, pexelsKey);
+          }
+          // 2순위: Openverse 무료 상업용 실사 API (키 불필요)
+          if (pool.length === 0) {
+            pool = await searchOpenverseStockPhotos(q);
+          }
+          // 3순위: Wikimedia Commons 무료 고화질 사진 API (키 불필요, CORS 완벽 지원)
+          if (pool.length === 0) {
+            pool = await searchWikimediaStockPhotos(q);
+          }
+          if (pool.length > 0) {
+            state.stockPhotoCache[cacheKey] = pool;
+          }
+        }
+
+        if (pool.length > 0) {
+          // 본문에 아직 쓰지 않은 사진 우선 선택
+          let picked = pool.find((item) => !state.usedStockPhotoUrls.has(item.url));
+          if (!picked) {
+            picked = pool[Math.floor(Math.random() * pool.length)];
+          }
+          state.usedStockPhotoUrls.add(picked.url);
+          return { ...picked, query: q, error: '' };
+        }
+      }
+
+      return { url: '', source: '', credit: '', query: queries[0] || '', error: '조건에 맞는 무료 실사 사진을 찾지 못했습니다. 위 입력칸의 키워드를 간단히 바꿔 다시 눌러보세요.' };
+    }
+
+    function reflectAiImageIntoBlogBody(slotIndex, imageSrc, captionText, sourceName = '') {
       state.aiGeneratedSlotImages[slotIndex] = {
         dataUrl: imageSrc,
-        caption: captionText || `AI 생성 사진 ${slotIndex}`,
+        caption: captionText || `무료 실사 사진 ${slotIndex}`,
       };
 
       const targetCard = el.blogEditableBody.querySelector(`.photo-slot-card[data-photo-index="${slotIndex}"]`);
@@ -4013,9 +4156,10 @@
         const labelText = captionText
           ? `📷 [사진 ${slotIndex} 삽입 위치: ${captionText}]`
           : `📷 [사진 ${slotIndex} 삽입 위치]`;
+        const srcTag = sourceName ? ` (${sourceName} 무료 실사)` : '';
         targetCard.innerHTML = `
           <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-            <span style="font-size:13.5px; font-weight:800; color:#047857;">${escapeHtml(labelText)}</span>
+            <span style="font-size:13.5px; font-weight:800; color:#047857;">${escapeHtml(labelText + srcTag)}</span>
             <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
               <button type="button" data-copy-ai-slot="${slotIndex}" style="padding:5px 11px; border-radius:8px; background-color:#03C75A; color:#ffffff; font-size:12px; font-weight:800; border:none; cursor:pointer;">📋 사진 ${slotIndex} 복사</button>
               <button type="button" data-download-ai-slot="${slotIndex}" style="padding:5px 9px; border-radius:8px; background-color:#ffffff; color:#047857; font-size:11.5px; font-weight:800; border:1px solid #6EE7B7; cursor:pointer;">💾 저장</button>
@@ -4029,25 +4173,24 @@
 
     window.generateAndReflectCoreImage = async function (coreIdx) {
       const item = state.corePhotoPrompts[coreIdx];
-      if (!item || item.isGenerating) return;
+      if (!item || item.isGenerating) return 'skip';
 
       item.isGenerating = true;
       renderCoreFourPromptCards();
 
       try {
-        const promptForAi = `Generate a clean, realistic editorial photograph for a Korean blog post. Scene: ${item.koPrompt}. Visual details: ${item.enPrompt || mapKoreanToEnglishPhotoHint(item.koPrompt)}. Natural daylight, 4:3 aspect ratio, high quality, strictly no text, no letters, no watermarks.`;
-
-        const genResult = await tryGeminiDirectImageGen(promptForAi);
-        if (!genResult.dataUrl) {
-          throw new Error(genResult.error || 'Gemini 이미지 생성에 실패했습니다.');
+        const subjectText = state.currentPost?.summary?.placeName || '';
+        const res = await fetchFreeStockPhoto(item.koPrompt, item.enPrompt, subjectText);
+        if (!res.url) {
+          throw new Error(res.error || '무료 실사 사진 검색에 실패했습니다.');
         }
 
-        item.imageUrl = genResult.dataUrl;
-        reflectAiImageIntoBlogBody(item.slotIndex, genResult.dataUrl, item.koPrompt);
-        showToast(`사진 ${item.slotIndex} Gemini 생성 완료! 본문에 바로 반영되었어요 ✨`);
-        return 'gemini';
+        item.imageUrl = res.url;
+        reflectAiImageIntoBlogBody(item.slotIndex, res.url, item.koPrompt, res.source);
+        showToast(`사진 ${item.slotIndex} 무료 실사 사진 삽입 완료! (${res.source}) 📸`);
+        return 'ok';
       } catch (err) {
-        showToast(`사진 ${item.slotIndex} 생성 실패: ${err.message}`, 'error');
+        showToast(`사진 ${item.slotIndex} 검색 실패: ${err.message}`, 'error');
         return 'error';
       } finally {
         item.isGenerating = false;
@@ -4068,26 +4211,51 @@
       }
 
       try {
+        let sourceForCanvas = record.dataUrl;
+        let tempObjUrl = '';
+        if (!sourceForCanvas.startsWith('data:')) {
+          try {
+            const resp = await fetch(sourceForCanvas, { mode: 'cors' });
+            if (resp.ok) {
+              const fetchedBlob = await resp.blob();
+              tempObjUrl = URL.createObjectURL(fetchedBlob);
+              sourceForCanvas = tempObjUrl;
+            }
+          } catch (_) {}
+        }
+
         const pngBlob = await new Promise((resolve, reject) => {
           const img = new Image();
           img.crossOrigin = 'anonymous';
           img.onload = () => {
             try {
+              const maxDim = 1280;
+              let w = img.naturalWidth || 960;
+              let h = img.naturalHeight || 640;
+              if (w > maxDim || h > maxDim) {
+                const ratio = Math.min(maxDim / w, maxDim / h);
+                w = Math.round(w * ratio);
+                h = Math.round(h * ratio);
+              }
               const canvas = document.createElement('canvas');
-              canvas.width = img.naturalWidth || 960;
-              canvas.height = img.naturalHeight || 640;
-              canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+              canvas.width = w;
+              canvas.height = h;
+              canvas.getContext('2d').drawImage(img, 0, 0, w, h);
               canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('PNG 변환 실패'))), 'image/png');
             } catch (e) {
               reject(e);
             }
           };
           img.onerror = () => reject(new Error('이미지 로드 실패'));
-          img.src = record.dataUrl;
+          img.src = sourceForCanvas;
         });
 
+        if (tempObjUrl) {
+          try { URL.revokeObjectURL(tempObjUrl); } catch (_) {}
+        }
+
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
-        showToast(`AI 사진 ${slotIndex} PNG 복사 완료! 네이버 블로그에 Ctrl+V 하세요 🖼️`);
+        showToast(`사진 ${slotIndex} PNG 복사 완료! 네이버 블로그에 Ctrl+V 하세요 🖼️`);
       } catch (_) {
         showToast('브라우저 보안 정책으로 직접 복사가 막혔어요. [💾 저장] 버튼으로 내려받아 올려주세요 💡', 'info');
       }
@@ -4160,7 +4328,7 @@
             ${
               dataUrl
                 ? `<button type="button" data-copy-uploaded-photo="${photoIndex}" style="padding:5px 11px; border-radius:8px; background-color:#03C75A; color:#ffffff; font-size:12px; font-weight:800; border:none; cursor:pointer; flex-shrink:0;">📋 사진 ${photoIndex} 복사</button>`
-                : `<button type="button" data-gen-inline-slot="${photoIndex}" data-inline-caption="${escapeHtml(captionText || '')}" style="padding:5px 11px; border-radius:8px; background-color:#03C75A; color:#ffffff; font-size:11.5px; font-weight:800; border:none; cursor:pointer; flex-shrink:0;">✨ 이 자리에 AI 이미지 생성</button>`
+                : `<button type="button" data-gen-inline-slot="${photoIndex}" data-inline-caption="${escapeHtml(captionText || '')}" style="padding:5px 11px; border-radius:8px; background-color:#03C75A; color:#ffffff; font-size:11.5px; font-weight:800; border:none; cursor:pointer; flex-shrink:0;">📸 이 자리에 무료 실사 사진 넣기</button>`
             }
           </div>
           ${
@@ -4273,6 +4441,7 @@
 
       // 4 & 5) 업로드 사진이 없거나 트렌드 원고일 때 핵심 4장 AI 이미지 프롬프트 & 즉시 생성 카드 렌더링
       state.aiGeneratedSlotImages = {};
+      state.usedStockPhotoUrls = new Set();
       if (activePhotos.length === 0) {
         state.corePhotoPrompts = buildCoreFourPrompts(safePost, subjectForUtils);
         renderCoreFourPromptCards();
@@ -4607,33 +4776,33 @@
       });
     }
 
-    // 본문 전체 사진 Gemini API 순차 생성 & 본문 즉시 반영 (리다이렉트 없음)
+    // 본문 전체 무료 실사 사진 자동 검색 & 본문 즉시 삽입
     if (el.generateAllFourImagesBtn) {
       el.generateAllFourImagesBtn.addEventListener('click', async () => {
         if (!state.corePhotoPrompts || state.corePhotoPrompts.length === 0) return;
         const total = state.corePhotoPrompts.length;
         el.generateAllFourImagesBtn.disabled = true;
-        showToast(`Gemini API로 전체 ${total}장 이미지를 순차 생성해 본문에 반영합니다 ⏳`, 'info');
+        showToast(`무료 실사 사진 ${total}장을 검색해 본문에 바로 넣고 있어요 ⏳`, 'info');
         let successCount = 0;
         try {
           for (let idx = 0; idx < total; idx++) {
             if (el.generateAllFourImagesBtnText) {
-              el.generateAllFourImagesBtnText.textContent = `${idx + 1}/${total}장 생성 중...`;
+              el.generateAllFourImagesBtnText.textContent = `${idx + 1}/${total}장 넣는 중...`;
             }
-            const engineUsed = await window.generateAndReflectCoreImage(idx);
-            if (engineUsed === 'gemini') {
+            const resStatus = await window.generateAndReflectCoreImage(idx);
+            if (resStatus === 'ok') {
               successCount += 1;
             }
             if (idx < total - 1) {
-              await new Promise((resolve) => setTimeout(resolve, 1200));
+              await new Promise((resolve) => setTimeout(resolve, 250));
             }
           }
           if (successCount > 0) {
-            showToast(`총 ${successCount}/${total}장 이미지 생성 & 본문 반영 완료! ✨`);
+            showToast(`총 ${successCount}/${total}장 무료 실사 사진 본문 삽입 완료! 📸`);
           }
         } finally {
           el.generateAllFourImagesBtn.disabled = false;
-          if (el.generateAllFourImagesBtnText) el.generateAllFourImagesBtnText.textContent = '전체 사진 생성 & 본문 반영';
+          if (el.generateAllFourImagesBtnText) el.generateAllFourImagesBtnText.textContent = '전체 실사 사진 자동 넣기';
         }
       });
     }
@@ -4889,6 +5058,11 @@
     function loadSavedData() {
       // 1) 기존 저장 API 키 자동 이관 로드
       state.userApiKey = findSavedApiKey();
+      try {
+        state.pexelsApiKey = (localStorage.getItem(PEXELS_KEY_STORAGE_KEY) || '').trim();
+      } catch (_) {
+        state.pexelsApiKey = '';
+      }
 
       // 2) 고정 마무리 멘트 로드
       try {
@@ -5123,19 +5297,19 @@
           return;
         }
         inlineGenBtn.disabled = true;
-        inlineGenBtn.textContent = '⏳ 생성 중...';
+        inlineGenBtn.textContent = '⏳ 사진 검색 중...';
         try {
-          const promptForAi = `Generate a clean, realistic editorial photograph for a Korean blog post. Scene: ${cap}. Visual details: ${mapKoreanToEnglishPhotoHint(cap)}. Natural daylight, 4:3 aspect ratio, strictly no text, no watermark.`;
-          const genResult = await tryGeminiDirectImageGen(promptForAi);
-          if (!genResult.dataUrl) {
-            throw new Error(genResult.error || 'Gemini 이미지 생성 실패');
+          const subjectText = state.currentPost?.summary?.placeName || '';
+          const res = await fetchFreeStockPhoto(cap, '', subjectText);
+          if (!res.url) {
+            throw new Error(res.error || '무료 실사 사진 검색 실패');
           }
-          reflectAiImageIntoBlogBody(slotIdx, genResult.dataUrl, cap);
-          showToast(`사진 ${slotIdx} Gemini 생성 완료! 본문에 바로 반영되었어요 ✨`);
+          reflectAiImageIntoBlogBody(slotIdx, res.url, cap, res.source);
+          showToast(`사진 ${slotIdx} 무료 실사 사진 삽입 완료! (${res.source}) 📸`);
         } catch (err) {
-          showToast(`사진 ${slotIdx} 생성 실패: ${err.message}`, 'error');
+          showToast(`사진 ${slotIdx} 검색 실패: ${err.message}`, 'error');
           inlineGenBtn.disabled = false;
-          inlineGenBtn.textContent = '✨ 이 자리에 AI 이미지 생성';
+          inlineGenBtn.textContent = '📸 이 자리에 무료 실사 사진 넣기';
         }
       }
     });

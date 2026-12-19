@@ -3880,6 +3880,37 @@
       '할 수 있습니다', '유의해야 합니다', '참고하시기 바랍니다', '제시해 드립니다'
     ];
 
+    function autoCleanAiClichesInBody() {
+      if (!el.blogEditableBody) return;
+      const swaps = [
+        [/알아보겠습니다/g, '정리해 볼게요'],
+        [/살펴보겠습니다/g, '하나씩 짚어볼게요'],
+        [/결론적으로/g, '정리해 보면'],
+        [/다양한 측면에서/g, '여러모로 따져봐도'],
+        [/매우 중요합니다/g, '정말 중요해요'],
+        [/도움이 되셨길 바랍니다/g, '조금이나마 도움이 되었으면 좋겠네요'],
+        [/것으로 보입니다/g, '것 같아요'],
+        [/할 수 있습니다/g, '할 수 있어요'],
+        [/유의해야 합니다/g, '꼭 신경 써야 해요'],
+        [/참고하시기 바랍니다/g, '참고해 보세요'],
+        [/제시해 드립니다/g, '알려드릴게요'],
+      ];
+      el.blogEditableBody.querySelectorAll('p').forEach((p) => {
+        if (p.closest('[data-block="post-title"]')) return;
+        if (p.closest('[data-block="hashtags"]')) return;
+        if (p.closest('.photo-slot-card')) return;
+        let html = p.innerHTML;
+        let changed = false;
+        swaps.forEach(([rePattern, rep]) => {
+          if (rePattern.test(html)) {
+            html = html.replace(rePattern, rep);
+            changed = true;
+          }
+        });
+        if (changed) p.innerHTML = html;
+      });
+    }
+
     function showSourceError(msg) {
       if (!el.sourceErrorBox || !el.sourceErrorText) return;
       if (!msg) {
@@ -4303,9 +4334,22 @@ ${rawText.slice(0, 6000)}
       const targetKw = (el.seoTargetKeywordInput?.value || state.seoTargetKeyword || '').trim();
       let kwCount = 0;
       if (targetKw) {
-        const escapedKw = targetKw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const matches = rawText.match(new RegExp(escapedKw, 'gi'));
+        const compactKw = targetKw.replace(/\s+/g, '');
+        const compactText = rawText.replace(/\s+/g, '');
+        const escapedCompact = compactKw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const matches = compactText.match(new RegExp(escapedCompact, 'gi'));
         kwCount = matches ? matches.length : 0;
+        // 띄어쓰기 구문 전체가 0회일 경우, 핵심 단어(2글자 이상) 동시 포함 보조 카운트 안내
+        if (kwCount === 0 && targetKw.includes(' ')) {
+          const tokens = targetKw.split(/\s+/).filter((t) => t.length >= 2);
+          if (tokens.length >= 2) {
+            const counts = tokens.map((tok) => {
+              const m = rawText.match(new RegExp(tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'));
+              return m ? m.length : 0;
+            });
+            kwCount = Math.min(...counts);
+          }
+        }
       }
 
       // AI 상투어 감지
@@ -4557,15 +4601,37 @@ ${sampleTexts.join('\n')}
         el.myLinksList.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">저장된 이전 글이 없습니다. 위에서 제목과 URL을 추가해 보세요!</p>`;
         return;
       }
-      el.myLinksList.innerHTML = state.myLinks.map((item) => `
-        <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <p class="text-xs font-extrabold text-slate-800 truncate">${escapeHtml(item.title)}</p>
-            <p class="text-[11px] text-indigo-600 font-mono truncate">${escapeHtml(item.url)}</p>
-          </div>
+      el.myLinksList.innerHTML = state.myLinks.map((item) => {
+        const isChecked = item.selected !== false;
+        return `
+        <div class="p-3 rounded-xl bg-white border ${isChecked ? 'border-indigo-300 bg-indigo-50/30' : 'border-slate-200'} flex items-center justify-between gap-2">
+          <label class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer">
+            <input type="checkbox" data-toggle-mylink="${escapeHtml(item.id)}" ${isChecked ? 'checked' : ''} class="w-4 h-4 accent-indigo-600 rounded shrink-0" />
+            <div class="min-w-0">
+              <p class="text-xs font-extrabold text-slate-800 truncate">${escapeHtml(item.title)}</p>
+              <p class="text-[11px] text-indigo-600 font-mono truncate">${escapeHtml(item.url)}</p>
+            </div>
+          </label>
           <button type="button" data-del-mylink="${escapeHtml(item.id)}" class="px-2 py-1 rounded-lg text-xs font-bold text-rose-600 hover:bg-rose-50 shrink-0">삭제</button>
         </div>
-      `).join('');
+      `;
+      }).join('');
+    }
+
+    function buildInternalLinksBoxHtml() {
+      const selected = state.myLinks.filter((item) => item.selected !== false);
+      const linksToInsert = selected.length > 0 ? selected.slice(0, 5) : state.myLinks.slice(0, 3);
+      if (linksToInsert.length === 0) return '';
+      return `
+        <div data-block="internal-links-box" style="margin:22px 0; padding:16px 18px; background-color:#EEF2FF; border:1px solid #C7D2FE; border-left:4px solid #4F46E5; border-radius:12px;">
+          <p style="font-size:15px; font-weight:800; color:#312E81; margin:0 0 10px 0;">📌 함께 읽으면 좋은 이전 글</p>
+          ${linksToInsert.map((item) => `
+            <p style="font-size:14px; line-height:1.85; margin:0 0 6px 0;">
+              👉 <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" style="color:#4338CA; font-weight:700; text-decoration:underline;">${escapeHtml(item.title)}</a>
+            </p>
+          `).join('')}
+        </div>
+      `;
     }
 
     function insertInternalLinksIntoBody() {
@@ -4582,19 +4648,11 @@ ${sampleTexts.join('\n')}
       const existing = el.blogEditableBody.querySelector('[data-block="internal-links-box"]');
       if (existing) existing.remove();
 
-      const linksToInsert = state.myLinks.slice(0, 3);
-      const html = `
-        <div data-block="internal-links-box" style="margin:22px 0; padding:16px 18px; background-color:#EEF2FF; border:1px solid #C7D2FE; border-left:4px solid #4F46E5; border-radius:12px;">
-          <p style="font-size:15px; font-weight:800; color:#312E81; margin:0 0 10px 0;">📌 함께 읽으면 좋은 이전 글</p>
-          ${linksToInsert.map((item) => `
-            <p style="font-size:14px; line-height:1.85; margin:0 0 6px 0;">
-              👉 <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" style="color:#4338CA; font-weight:700; text-decoration:underline;">${escapeHtml(item.title)}</a>
-            </p>
-          `).join('')}
-        </div>
-      `;
+      const boxHtml = buildInternalLinksBoxHtml();
+      if (!boxHtml) return;
+
       const temp = document.createElement('div');
-      temp.innerHTML = html.trim();
+      temp.innerHTML = boxHtml.trim();
       const boxNode = temp.firstElementChild;
       const hashBox = el.blogEditableBody.querySelector('[data-block="hashtags"]');
       if (hashBox && hashBox.parentNode) {
@@ -4603,7 +4661,8 @@ ${sampleTexts.join('\n')}
         el.blogEditableBody.appendChild(boxNode);
       }
       updateLiveSeoScoreboard();
-      showToast(`이전 글 ${linksToInsert.length}개를 본문 하단 내부링크로 삽입했어요! 🔗`);
+      const count = state.myLinks.filter((i) => i.selected !== false).length || Math.min(3, state.myLinks.length);
+      showToast(`선택한 이전 글 ${count}개를 본문 하단 내부링크로 삽입했어요! 🔗`);
     }
 
     function openMyLinksModal() {
@@ -4810,7 +4869,11 @@ ${sampleTexts.join('\n')}
       const titles = combinedTitles;
 
       const selectedTitle = titles[state.selectedTitleIndex] || titles[0];
-      const hashtags = normalizeHashtags(safePost.hashtags);
+      // 황금 롱테일 키워드 3종을 해시태그 맨 앞에 자동 배치 (중복 제거)
+      const autoLongtailTags = (Array.isArray(safePost.longtailKeywords) ? safePost.longtailKeywords : [])
+        .slice(0, 3)
+        .map((item) => cleanTitleText(item.keyword || item));
+      const hashtags = Array.from(new Set(normalizeHashtags([...autoLongtailTags, ...(Array.isArray(safePost.hashtags) ? safePost.hashtags : [])])));
       const renderedPhotoIndexes = new Set();
 
       let html = '';
@@ -4937,10 +5000,14 @@ ${sampleTexts.join('\n')}
         `;
       }
 
-      // 5-B) 스마트블록 FAQ 박스 (포함 시 자동 렌더링)
-      if (Array.isArray(safePost.faq) && safePost.faq.length > 0) {
-        html += buildFaqBlockHtml(safePost.faq);
-      }
+      // 5-B) 스마트블록 FAQ 박스 (자동 포함)
+      const faqToRender = (Array.isArray(safePost.faq) && safePost.faq.length > 0)
+        ? safePost.faq
+        : [
+            { q: `${cleanTitleText(subjectForUtils)} 확인할 때 가장 중요한 포인트는 무엇인가요?`, a: '본문 상단의 핵심 비교표와 체크리스트에서 내 상황에 해당하는 조건 2가지를 먼저 확인하시면 가장 정확합니다.' },
+            { q: '처음 접하는 사람도 쉽게 이해하고 적용할 수 있을까요?', a: '네, 핵심만 순서대로 정리해 두었으니 체크리스트 순서대로 하나씩 점검해 보시면 어렵지 않게 활용하실 수 있어요.' },
+          ];
+      html += buildFaqBlockHtml(faqToRender);
 
       // 6) 마무리 문단
       html += `<p style="text-align:center; color:#CBD5E1; font-size:13px; letter-spacing:6px; margin:26px 0 20px 0;">✦ ✦ ✦</p>`;
@@ -4978,6 +5045,11 @@ ${sampleTexts.join('\n')}
         `;
       }
 
+      // 8-B) 내 이전 글 내부링크 자동 삽입 (등록된 글이 있을 때 자동 반영)
+      if (Array.isArray(state.myLinks) && state.myLinks.length > 0) {
+        html += buildInternalLinksBoxHtml();
+      }
+
       // 9) 해시태그 블록
       if (hashtags.length > 0) {
         html += `
@@ -4988,6 +5060,7 @@ ${sampleTexts.join('\n')}
       }
 
       el.blogEditableBody.innerHTML = html;
+      autoCleanAiClichesInBody();
       updateLiveSeoScoreboard();
 
       // 참고한 실시간 출처 박스 렌더링 (safeSources만 사용)
@@ -5601,7 +5674,7 @@ ${sampleTexts.join('\n')}
           showToast('이전 글 제목과 URL을 모두 입력해 주세요.', 'error');
           return;
         }
-        state.myLinks.unshift({ id: `lnk_${Date.now()}`, title, url });
+        state.myLinks.unshift({ id: `lnk_${Date.now()}`, title, url, selected: true });
         saveMyLinks();
         el.myLinkTitleInput.value = '';
         el.myLinkUrlInput.value = '';
@@ -5615,6 +5688,17 @@ ${sampleTexts.join('\n')}
           const id = delBtn.getAttribute('data-del-mylink');
           state.myLinks = state.myLinks.filter((item) => item.id !== id);
           saveMyLinks();
+        }
+      });
+      el.myLinksList.addEventListener('change', (e) => {
+        const chk = e.target.closest('input[data-toggle-mylink]');
+        if (chk) {
+          const id = chk.getAttribute('data-toggle-mylink');
+          const found = state.myLinks.find((item) => item.id === id);
+          if (found) {
+            found.selected = chk.checked;
+            saveMyLinks();
+          }
         }
       });
     }

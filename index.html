@@ -672,10 +672,35 @@
               </div>
             </div>
 
+            <!-- 기사 / 웹페이지 URL 입력 (원클릭 본문 자동 추출) -->
+            <div class="p-3.5 rounded-2xl bg-indigo-50/50 border border-indigo-200/80 space-y-2">
+              <label for="sourceUrlInput" class="block text-xs font-extrabold text-indigo-950">
+                🌐 기사·웹페이지 URL로 바로 가져오기 <span class="text-indigo-600 font-semibold">(URL만 넣고 바로 생성 가능)</span>
+              </label>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="url"
+                  id="sourceUrlInput"
+                  placeholder="https://n.news.naver.com/... 기사나 웹페이지 주소 붙여넣기"
+                  class="flex-1 px-3.5 py-2.5 rounded-xl border border-indigo-200 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-xs sm:text-sm font-mono transition"
+                />
+                <button
+                  type="button"
+                  id="fetchSourceUrlBtn"
+                  class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition shrink-0 shadow-sm disabled:opacity-60 flex items-center justify-center gap-1.5"
+                >
+                  <span>📥</span><span id="fetchSourceUrlBtnText">본문 불러오기</span>
+                </button>
+              </div>
+              <p class="text-[11px] text-slate-500 leading-relaxed">
+                <strong>[본문 불러오기]</strong>를 누르면 기사 텍스트가 아래에 자동 채워집니다. 바로 아래 생성 버튼을 눌러도 URL을 자동으로 읽어 원고를 작성해요.
+              </p>
+            </div>
+
             <!-- 타겟 메인 키워드 -->
             <div>
               <label for="sourceKeywordInput" class="block text-xs font-bold text-slate-600 mb-1.5">
-                공략할 메인 SEO 키워드 <span class="text-rose-500">*</span>
+                공략할 메인 SEO 키워드 <span class="text-slate-400 font-normal">(URL 입력 시 비워두면 자동 추출)</span>
               </label>
               <input
                 type="text"
@@ -1432,6 +1457,9 @@
       tabTrendPanel: document.getElementById('tabTrendPanel'),
       tabSourceBtn: document.getElementById('tabSourceBtn'),
       tabSourcePanel: document.getElementById('tabSourcePanel'),
+      sourceUrlInput: document.getElementById('sourceUrlInput'),
+      fetchSourceUrlBtn: document.getElementById('fetchSourceUrlBtn'),
+      fetchSourceUrlBtnText: document.getElementById('fetchSourceUrlBtnText'),
       sourceKeywordInput: document.getElementById('sourceKeywordInput'),
       sourceRawText: document.getElementById('sourceRawText'),
       sourceMyAngleInput: document.getElementById('sourceMyAngleInput'),
@@ -3050,6 +3078,7 @@
       try {
         let postData = null;
         let sourceLabel = '';
+        let usedLiveSearch = false;
 
         if (isOffline) {
           await new Promise((resolve) => setTimeout(resolve, 350));
@@ -3152,6 +3181,7 @@
 
           postData = extractJsonSafely(apiResult.text);
           sourceLabel = apiResult.sourceLabel;
+          usedLiveSearch = Boolean(apiResult.usedSearch);
           postSources = Array.isArray(apiResult.sources) ? apiResult.sources : [];
         }
 
@@ -3860,32 +3890,112 @@
       el.sourceErrorBox.classList.remove('hidden');
     }
 
-    async function handleGenerateSourcePost() {
-      if (state.isGenerating) return;
-
-      const keyword = (el.sourceKeywordInput?.value || '').trim();
-      const rawText = (el.sourceRawText?.value || '').trim();
-      const myAngle = (el.sourceMyAngleInput?.value || '').trim();
-
-      if (!keyword) {
-        showSourceError('공략할 메인 SEO 키워드를 입력해 주세요.');
-        el.sourceKeywordInput?.focus();
-        return;
+    async function fetchArticleTextFromUrl(rawUrl) {
+      let targetUrl = String(rawUrl || '').trim();
+      if (!targetUrl) throw new Error('URL을 입력해 주세요.');
+      if (!/^https?:\/\//i.test(targetUrl)) {
+        targetUrl = 'https://' + targetUrl;
       }
-      if (rawText.length < 20) {
-        showSourceError('재가공할 기사·자료·메모 내용을 최소 20자 이상 붙여넣어 주세요.');
-        el.sourceRawText?.focus();
+
+      // 1차: Jina Reader API (무료·CORS 허용, 뉴스/블로그 본문 깔끔하게 추출)
+      try {
+        const jinaResp = await fetch(`https://r.jina.ai/${targetUrl}`, {
+          headers: { Accept: 'text/plain' },
+        });
+        if (jinaResp.ok) {
+          const text = await jinaResp.text();
+          if (text && text.trim().length >= 80) {
+            const titleMatch = text.match(/^Title:\s*(.+)$/m);
+            const extractedTitle = titleMatch ? titleMatch[1].trim() : '';
+            const cleanedBody = text
+              .replace(/^Title:.*$/m, '')
+              .replace(/^URL Source:.*$/m, '')
+              .replace(/^Markdown Content:\s*/m, '')
+              .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+              .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+              .replace(/\n{3,}/g, '\n\n')
+              .trim();
+            if (cleanedBody.length >= 60) {
+              return { title: extractedTitle, text: cleanedBody.slice(0, 6000), url: targetUrl };
+            }
+          }
+        }
+      } catch (_) {}
+
+      // 2차: AllOrigins CORS 프록시 + HTML 본문 파싱 폴백
+      try {
+        const proxyResp = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`);
+        if (proxyResp.ok) {
+          const htmlText = await proxyResp.text();
+          const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+          const extractedTitle = (doc.querySelector('meta[property="og:title"]')?.getAttribute('content') || doc.title || '').trim();
+          doc.querySelectorAll('script, style, noscript, iframe, header, footer, nav, aside').forEach((n) => n.remove());
+          const mainNode = doc.querySelector('article, #dic_area, #articeBody, .news_end, main') || doc.body;
+          const cleanedBody = (mainNode?.textContent || '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+          if (cleanedBody.length >= 60) {
+            return { title: extractedTitle, text: cleanedBody.slice(0, 6000), url: targetUrl };
+          }
+        }
+      } catch (_) {}
+
+      return { title: '', text: '', url: targetUrl };
+    }
+
+    async function handleFetchSourceUrlClick() {
+      const urlVal = (el.sourceUrlInput?.value || '').trim();
+      if (!urlVal) {
+        showSourceError('불러올 기사 또는 웹페이지 URL을 먼저 입력해 주세요.');
+        el.sourceUrlInput?.focus();
         return;
       }
 
       showSourceError('');
-      state.lastAction = { type: 'source', keyword, rawText, myAngle, format: state.sourceFormat };
+      el.fetchSourceUrlBtn.disabled = true;
+      if (el.fetchSourceUrlBtnText) el.fetchSourceUrlBtnText.textContent = '불러오는 중...';
+
+      try {
+        const result = await fetchArticleTextFromUrl(urlVal);
+        if (!result.text) {
+          showSourceError('해당 사이트 보안 정책으로 본문을 직접 가져오지 못했습니다. 기사 본문을 복사해 아래에 붙여넣거나, URL을 둔 채로 [재가공하기]를 누르면 Gemini 웹 검색으로 분석합니다.');
+          showToast('직접 추출이 막힌 사이트예요. 그대로 재가공하거나 본문을 붙여넣어 주세요 💡', 'info');
+          return;
+        }
+        if (el.sourceRawText) el.sourceRawText.value = result.text;
+        if (el.sourceKeywordInput && !el.sourceKeywordInput.value.trim() && result.title) {
+          el.sourceKeywordInput.value = result.title.slice(0, 45);
+        }
+        showToast(`기사 본문(${result.text.length.toLocaleString()}자)을 불러왔어요! 바로 재가공해 보세요 📥`);
+      } catch (err) {
+        showSourceError(`URL 불러오기 실패 (${err.message})`);
+      } finally {
+        el.fetchSourceUrlBtn.disabled = false;
+        if (el.fetchSourceUrlBtnText) el.fetchSourceUrlBtnText.textContent = '본문 불러오기';
+      }
+    }
+
+    async function handleGenerateSourcePost() {
+      if (state.isGenerating) return;
+
+      let sourceUrl = (el.sourceUrlInput?.value || '').trim();
+      let keyword = (el.sourceKeywordInput?.value || '').trim();
+      let rawText = (el.sourceRawText?.value || '').trim();
+      const myAngle = (el.sourceMyAngleInput?.value || '').trim();
+
+      if (!sourceUrl && rawText.length < 20) {
+        showSourceError('기사 URL을 입력하거나, 재가공할 기사·자료·메모 내용을 최소 20자 이상 붙여넣어 주세요.');
+        el.sourceUrlInput?.focus();
+        return;
+      }
+
+      showSourceError('');
       state.isGenerating = true;
       if (el.generateSourceBtn) el.generateSourceBtn.disabled = true;
 
       const isOffline = state.mode === 'offline';
       startLoadingUI({
-        title: `📝 "${keyword}" 독창 원고 재가공 중`,
+        title: sourceUrl && rawText.length < 20
+          ? '🌐 기사 URL 본문을 분석해 원고를 재가공하고 있어요'
+          : `📝 "${keyword || '입력 자료'}" 독창 원고 재가공 중`,
         subtitle: isOffline
           ? '오프라인 스마트 템플릿으로 재구성하고 있어요'
           : '유사문서 ZERO 구조로 네이버 상위노출 원고를 재창작하고 있어요 (약 8~15초)',
@@ -3899,6 +4009,31 @@
       try {
         let postData = null;
         let sourceLabel = '';
+        let postSources = [];
+        let useSearchForUrl = false;
+
+        // URL이 있고 본문이 비어있으면 자동으로 기사 텍스트 추출 시도
+        if (sourceUrl && rawText.length < 20) {
+          const fetched = await fetchArticleTextFromUrl(sourceUrl);
+          sourceUrl = fetched.url;
+          if (fetched.text) {
+            rawText = fetched.text;
+            if (el.sourceRawText) el.sourceRawText.value = rawText;
+          } else {
+            useSearchForUrl = true;
+            rawText = `참고 기사 URL: ${sourceUrl} (웹 검색을 통해 해당 기사 URL의 핵심 내용을 파악해 작성해 주세요.)`;
+          }
+          if (!keyword && fetched.title) {
+            keyword = fetched.title.slice(0, 45);
+            if (el.sourceKeywordInput) el.sourceKeywordInput.value = keyword;
+          }
+        }
+
+        if (!keyword) {
+          keyword = rawText.split(/[\n.!?]/)[0].trim().slice(0, 30) || '핵심 이슈 정리';
+        }
+
+        state.lastAction = { type: 'source', sourceUrl, keyword, rawText, myAngle, format: state.sourceFormat };
 
         if (isOffline) {
           await new Promise((resolve) => setTimeout(resolve, 320));
@@ -3991,17 +4126,21 @@ ${rawText.slice(0, 6000)}
               systemInstruction: { parts: [{ text: systemText }] },
               contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
             },
-            useSearch: false,
+            useSearch: useSearchForUrl,
           });
           postData = extractJsonSafely(apiResult.text);
-          sourceLabel = `${apiResult.sourceLabel} · 자료 재가공`;
+          sourceLabel = `${apiResult.sourceLabel} · ${sourceUrl ? 'URL 기사 재가공' : '자료 재가공'}`;
+          postSources = Array.isArray(apiResult.sources) ? apiResult.sources : [];
+          if (sourceUrl && !postSources.some((s) => s.uri === sourceUrl)) {
+            postSources.unshift({ title: keyword || '참고 기사 원문', uri: sourceUrl });
+          }
         }
 
         const promptsBuilt = buildPrecisionManualPrompts(postData, keyword);
         state.photoPromptTexts = promptsBuilt.fullLines;
         state.photoPromptEnOnly = promptsBuilt.enLines;
 
-        finalizeAndRenderPost(postData, [], {
+        finalizeAndRenderPost(postData, postSources, {
           photos: [],
           photoPromptTexts: state.photoPromptTexts,
           sourceLabel,
@@ -4369,8 +4508,14 @@ ${sampleTexts.join('\n')}
         const temp = document.createElement('div');
         temp.innerHTML = buildFaqBlockHtml(faqList).trim();
         const faqNode = temp.firstElementChild;
+        const checklistBox = el.blogEditableBody.querySelector('[data-block="checklist-box"]');
+        const fixedOutroBox = el.blogEditableBody.querySelector('[data-block="fixed-outro"]');
         const summaryBox = el.blogEditableBody.querySelector('[data-block="summary-box"]');
-        if (summaryBox && summaryBox.parentNode) {
+        if (checklistBox && checklistBox.parentNode) {
+          checklistBox.parentNode.insertBefore(faqNode, checklistBox.nextSibling);
+        } else if (fixedOutroBox && fixedOutroBox.parentNode) {
+          fixedOutroBox.parentNode.insertBefore(faqNode, fixedOutroBox);
+        } else if (summaryBox && summaryBox.parentNode) {
           summaryBox.parentNode.insertBefore(faqNode, summaryBox);
         } else {
           el.blogEditableBody.appendChild(faqNode);
@@ -5361,6 +5506,14 @@ ${sampleTexts.join('\n')}
 
 
     // [탭 3] 기사·자료 재가공 버튼
+    if (el.fetchSourceUrlBtn) {
+      el.fetchSourceUrlBtn.addEventListener('click', handleFetchSourceUrlClick);
+    }
+    if (el.sourceUrlInput) {
+      el.sourceUrlInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleFetchSourceUrlClick();
+      });
+    }
     if (el.generateSourceBtn) {
       el.generateSourceBtn.addEventListener('click', handleGenerateSourcePost);
     }

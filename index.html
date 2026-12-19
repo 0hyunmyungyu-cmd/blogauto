@@ -44,7 +44,7 @@
       -webkit-font-smoothing: antialiased;
       touch-action: manipulation;
     }
-    button, a, label, input, select, textarea, [role="button"] {
+    button, a, [role="button"] {
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
     }
@@ -431,7 +431,7 @@
               <span class="text-base leading-none mt-0.5">⚠️</span>
               <span id="photoErrorText" class="leading-relaxed"></span>
             </div>
-            <div id="photoRecoveryActions" class="hidden pt-1 flex flex-col sm:flex-row gap-2">
+            <div id="photoRecoveryActions" class="hidden pt-1 flex-col sm:flex-row gap-2">
               <button type="button" class="open-key-recovery-btn flex-1 py-2.5 px-3 rounded-xl bg-white hover:bg-slate-50 border border-rose-200 text-slate-800 text-xs font-extrabold transition flex items-center justify-center gap-1.5">
                 <span>🔑</span><span>무료 API 키 설정하기</span>
               </button>
@@ -549,7 +549,7 @@
               <span class="text-base leading-none mt-0.5">⚠️</span>
               <span id="trendErrorText" class="leading-relaxed"></span>
             </div>
-            <div id="trendRecoveryActions" class="hidden pt-1 flex flex-col sm:flex-row gap-2">
+            <div id="trendRecoveryActions" class="hidden pt-1 flex-col sm:flex-row gap-2">
               <button type="button" class="open-key-recovery-btn flex-1 py-2.5 px-3 rounded-xl bg-white hover:bg-slate-50 border border-rose-200 text-slate-800 text-xs font-extrabold transition flex items-center justify-center gap-1.5">
                 <span>🔑</span><span>무료 API 키 설정하기</span>
               </button>
@@ -785,6 +785,12 @@
           <!-- [상태 3] 생성 완료 결과 상태 -->
           <div id="resultState" class="hidden flex-1 flex flex-col">
 
+            <!-- 실시간 웹 검색 미적용 경고 배너 -->
+            <div id="searchFallbackBanner" class="hidden px-4 py-3 bg-amber-100 border-b border-amber-300 text-amber-950 text-xs font-bold flex items-center gap-2">
+              <span>⚠️</span>
+              <span>실시간 웹 검색(Google Search)이 적용되지 않아 AI 일반 지식으로 작성되었습니다. 최신 수치·일정·사실 여부를 게시 전 꼭 확인해 주세요.</span>
+            </div>
+
             <!-- [유틸리티 3] 실시간 네이버 SEO 점수판 -->
             <div id="seoScoreboardBox" class="p-4 sm:p-5 bg-slate-900 text-white border-b border-slate-800 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
@@ -974,7 +980,7 @@
   </main>
 
   <!-- ==================== API 키 설정 & 테스트 모달 ==================== -->
-  <div id="apiKeyModalOverlay" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4">
+  <div id="apiKeyModalOverlay" role="dialog" aria-modal="true" aria-label="Google Gemini API 키 설정" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
         <div class="flex items-center gap-2">
@@ -1089,7 +1095,7 @@
   </div>
 
   <!-- ==================== 최근 생성 기록 사이드 드로어 ==================== -->
-  <div id="historyOverlay" class="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm hidden">
+  <div id="historyOverlay" role="dialog" aria-modal="true" aria-label="최근 생성 기록" class="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm hidden">
     <div class="fixed inset-y-0 right-0 max-w-md w-full bg-white shadow-2xl flex flex-col">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
         <div>
@@ -1116,7 +1122,7 @@
   </div>
 
   <!-- 토스트 알림 컨테이너 -->
-  <div id="toastContainer" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+  <div id="toastContainer" aria-live="polite" aria-atomic="true" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
 
   <script>
     'use strict';
@@ -1131,7 +1137,7 @@
     const LEGACY_HISTORY_KEYS = ['naver_blog_gen_history_v3', 'naver_blog_gen_history_v2'];
     const FIXED_OUTRO_STORAGE_KEY = 'naver_blog_gen_fixed_outro';
     const DEFAULT_FIXED_OUTRO =
-      '이상 아빠의 꼼꼼한 리뷰노트였습니다! 😊 도움이 되셨다면 공감(❤️)과 서로이웃 추가 부탁드려요. 궁금한 점은 댓글로 편하게 남겨주세요. 📩 협찬/제휴 문의: [본인 이메일 주소]';
+      '오늘 정리해 드린 내용이 도움이 되셨다면 공감(❤️)과 서로이웃 추가 부탁드려요! 궁금한 점은 댓글로 편하게 남겨주세요 😊';
 
     // Canvas 런타임 기본 빈 문자열 키 (사용자 키가 없을 때 런타임 주입 호환)
     const runtimeApiKey = '';
@@ -1257,6 +1263,7 @@
       step2: document.getElementById('step2'),
       step3: document.getElementById('step3'),
       resultState: document.getElementById('resultState'),
+      searchFallbackBanner: document.getElementById('searchFallbackBanner'),
       seoScoreboardBox: document.getElementById('seoScoreboardBox'),
       seoGradeBadge: document.getElementById('seoGradeBadge'),
       seoScoreNumber: document.getElementById('seoScoreNumber'),
@@ -1601,20 +1608,19 @@
     // =========================================================================
     async function invokeGemini({ payload, useSearch = false }) {
       const activeKey = state.userApiKey.trim() || runtimeApiKey;
+      if (!activeKey) {
+        const keyErr = new Error('Gemini API 키가 설정되지 않았습니다. 상단 [⚙️ API 키 설정]에서 키를 선택하거나 오프라인 모드를 이용해 주세요.');
+        keyErr.status = 401;
+        throw keyErr;
+      }
 
-      // 최신 Gemini 3.8 Flash 우선 사용, 실패 시 Gemini 2.5 Flash로 자동 폴백
-      const modelCandidates = state.userApiKey.trim()
-        ? [
-            { model: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash' },
-            { model: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash' },
-          ]
-        : [
-            { model: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash' },
-            { model: 'gemini-3-flash-preview', label: 'Gemini AI' },
-            { model: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash' },
-          ];
+      // 최신 모델 우선 사용, 미지원(404) 시 2.5 Flash로 폴백
+      const modelCandidates = [
+        { model: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash' },
+        { model: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash' },
+      ];
 
-      // Search Grounding 사용 시 400/도구 오류가 발생하면 tools 없이 자동 재시도
+      // Search Grounding 사용 시 도구 오류가 발생하면 tools 없이 자동 재시도
       const attempts = [];
       modelCandidates.forEach((mc) => {
         if (useSearch) {
@@ -1632,7 +1638,6 @@
 
         if (cfg.withSearch) {
           reqBody.tools = [{ google_search: {} }];
-          // 400 Bad Request 충돌 방지: tools(google_search)와 responseMimeType 동시 사용 절대 금지
           if (reqBody.generationConfig) {
             delete reqBody.generationConfig.responseMimeType;
             delete reqBody.generationConfig.responseSchema;
@@ -1641,14 +1646,17 @@
           delete reqBody.tools;
         }
 
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent?key=${encodeURIComponent(activeKey)}`;
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent`;
 
         try {
           const response = await fetchWithBackoff(endpoint, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': activeKey,
+            },
             body: JSON.stringify(reqBody),
-          });
+          }, 1);
           const data = await response.json();
 
           const candidate = data?.candidates?.[0];
@@ -1674,8 +1682,8 @@
           };
         } catch (err) {
           lastErr = err;
-          // 403/401 인증 오류이고 사용자 키가 이미 있는 상태라면 불필요한 재시도 중단
-          if (isAuthOrPermissionError(err) && state.userApiKey.trim()) {
+          // 403/401 인증 오류 또는 429 한도 초과 시 불필요한 연쇄 재시도 즉시 중단
+          if (isAuthOrPermissionError(err) || err?.status === 429) {
             throw err;
           }
           if (i < attempts.length - 1) {
@@ -1755,22 +1763,26 @@
       if (!msg) {
         el.photoErrorBox.classList.add('hidden');
         el.photoRecoveryActions.classList.add('hidden');
+        el.photoRecoveryActions.classList.remove('flex');
         return;
       }
       el.photoErrorText.textContent = msg;
       el.photoErrorBox.classList.remove('hidden');
       el.photoRecoveryActions.classList.toggle('hidden', !showRecovery);
+      el.photoRecoveryActions.classList.toggle('flex', showRecovery);
     }
 
     function showTrendError(msg, showRecovery = false) {
       if (!msg) {
         el.trendErrorBox.classList.add('hidden');
         el.trendRecoveryActions.classList.add('hidden');
+        el.trendRecoveryActions.classList.remove('flex');
         return;
       }
       el.trendErrorText.textContent = msg;
       el.trendErrorBox.classList.remove('hidden');
       el.trendRecoveryActions.classList.toggle('hidden', !showRecovery);
+      el.trendRecoveryActions.classList.toggle('flex', showRecovery);
     }
 
     el.tabPhotoBtn.addEventListener('click', () => switchMainTab('photo'));
@@ -1795,16 +1807,6 @@
         if (direct && direct.trim()) {
           return direct.trim();
         }
-        for (let i = 0; i < localStorage.length; i++) {
-          const storageKey = localStorage.key(i);
-          if (!storageKey) continue;
-          const val = localStorage.getItem(storageKey);
-          if (typeof val === 'string' && val.trim().startsWith('AIza')) {
-            const foundKey = val.trim();
-            localStorage.setItem(API_KEY_STORAGE_KEY, foundKey);
-            return foundKey;
-          }
-        }
       } catch (_) {}
       return '';
     }
@@ -1817,17 +1819,6 @@
           localStorage.setItem(API_KEY_STORAGE_KEY, cleaned);
         } else {
           localStorage.removeItem(API_KEY_STORAGE_KEY);
-          // 기존에 AIza로 저장된 레거시 키도 함께 정리
-          const keysToRemove = [];
-          for (let i = 0; i < localStorage.length; i++) {
-            const k = localStorage.key(i);
-            if (!k) continue;
-            const v = localStorage.getItem(k);
-            if (typeof v === 'string' && v.trim().startsWith('AIza')) {
-              keysToRemove.push(k);
-            }
-          }
-          keysToRemove.forEach((k) => localStorage.removeItem(k));
         }
       } catch (_) {}
     }
@@ -1928,10 +1919,13 @@
         for (let i = 0; i < modelsToTest.length; i++) {
           const modelName = modelsToTest[i];
           try {
-            const testUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(candidateKey)}`;
+            const testUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
             const resp = await fetch(testUrl, {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: {
+                'Content-Type': 'application/json',
+                'x-goog-api-key': candidateKey,
+              },
               body: JSON.stringify({
                 contents: [{ role: 'user', parts: [{ text: 'ping' }] }],
                 generationConfig: { maxOutputTokens: 8 },
@@ -2009,7 +2003,7 @@
           (photo, idx) => `
           <div class="rounded-2xl border border-slate-200 bg-slate-50/70 overflow-hidden flex flex-col">
             <div class="relative h-28 bg-slate-200 overflow-hidden">
-              <img src="${photo.dataUrl}" alt="사진 ${idx + 1}" class="w-full h-full object-cover" />
+              <img src="${escapeHtml(photo.dataUrl)}" alt="사진 ${idx + 1}" class="w-full h-full object-cover" />
               <span class="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-slate-900/80 text-white text-[10px] font-extrabold">
                 사진 ${idx + 1}
               </span>
@@ -2424,6 +2418,7 @@
       try {
         let postData = null;
         let sourceLabel = '';
+        let usedLiveSearch = false;
 
         if (isOffline) {
           await new Promise((resolve) => setTimeout(resolve, 320));
@@ -2435,6 +2430,7 @@
           const apiResult = await invokeGemini({ payload, useSearch: false });
           postData = extractJsonSafely(apiResult.text);
           sourceLabel = apiResult.sourceLabel;
+          usedLiveSearch = Boolean(apiResult.usedSearch);
           postSources = Array.isArray(apiResult.sources) ? apiResult.sources : [];
         }
 
@@ -2751,6 +2747,11 @@
      */
     window.generatePostFromTrend = async function (topicIndex) {
       const topic = state.trendTopics[topicIndex];
+      if (!topic) return;
+      return generatePostFromTopicObject(topic);
+    };
+
+    async function generatePostFromTopicObject(topic) {
       if (!topic || state.isGenerating) return;
 
       // CRITICAL BUG FIX: try/catch 바깥 최상단에 안전하게 선언
@@ -2911,6 +2912,7 @@
           photos: [],
           photoPromptTexts: state.photoPromptTexts,
           sourceLabel,
+          searchFallback: !isOffline && !usedLiveSearch,
           historyMeta: {
             kind: 'trend',
             category: topic.category || '인기주제',
@@ -2970,16 +2972,14 @@
         photos: activePhotos,
         photoPromptTexts: state.photoPromptTexts,
         sourceLabel,
+        searchFallback: Boolean(options.searchFallback),
       });
     }
 
     el.regenerateBtn.addEventListener('click', () => {
       if (state.lastAction && state.lastAction.type === 'trend' && state.lastAction.topic) {
-        const idx = state.trendTopics.findIndex((t) => t.title === state.lastAction.topic.title);
-        if (idx !== -1) {
-          window.generatePostFromTrend(idx);
-          return;
-        }
+        generatePostFromTopicObject(state.lastAction.topic);
+        return;
       }
       handleGeneratePhotoPost();
     });
@@ -3131,7 +3131,6 @@
             cleanRegion,
             category.replace('·', ''),
             '솔직후기',
-            '내돈내산',
             '실사용리뷰',
             '꼼꼼리뷰',
             '가족추천',
@@ -3834,7 +3833,7 @@
       if (!charOk) tips.push(`공백 제외 ${(1500 - charNoSpace).toLocaleString()}자 정도 더 보강하면 검색 노출에 유리해요.`);
       if (targetKw && kwCount < 4) tips.push(`"${targetKw}" 키워드를 본문에 ${4 - kwCount}회 더 자연스럽게 넣어보세요.`);
       else if (targetKw && kwCount > 8) tips.push(`"${targetKw}" 키워드가 ${kwCount}회로 다소 많아 4~6회 수준으로 줄이면 자연스러워요.`);
-      if (imgCount === 0) tips.push('아래 [✨ 핵심 4장 일괄 생성]으로 AI 실사 이미지를 바로 본문에 채워 넣을 수 있어요.');
+      if (imgCount === 0) tips.push('아래 [✨ 전체 사진 생성 & 본문 반영]으로 AI 이미지를 본문에 바로 채워 넣을 수 있어요.');
       el.seoFeedbackText.textContent = tips.length > 0 ? `💡 코칭: ${tips.join(' ')}` : '✨ 글자 수, 핵심 키워드 밀도, 서식·이미지 구성이 네이버 상위 노출 기준에 딱 맞습니다!';
     }
 
@@ -3877,7 +3876,7 @@
               ${
                 item.imageUrl
                   ? `<div class="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-100 h-28">
-                       <img src="${item.imageUrl}" alt="AI 생성 이미지 ${i + 1}" class="w-full h-full object-cover" />
+                       <img src="${escapeHtml(item.imageUrl)}" alt="AI 생성 이미지 ${i + 1}" class="w-full h-full object-cover" />
                      </div>`
                   : ''
               }
@@ -3960,10 +3959,13 @@
       for (let i = 0; i < models.length; i++) {
         const m = models[i];
         try {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(activeKey)}`;
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`;
           const resp = await fetch(url, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': activeKey,
+            },
             body: JSON.stringify({
               contents: [{ role: 'user', parts: [{ text: promptText }] }],
               generationConfig: {
@@ -3975,9 +3977,11 @@
           if (!resp.ok) {
             const errJson = await resp.json().catch(() => ({}));
             lastErrorMsg = errJson?.error?.message || `HTTP ${resp.status}`;
-            // 403/401 인증 오류면 즉시 중단
             if (resp.status === 401 || resp.status === 403) {
               return { dataUrl: '', error: `API 권한 오류(${resp.status}): ${lastErrorMsg}` };
+            }
+            if (resp.status === 429) {
+              return { dataUrl: '', error: 'Gemini 이미지 API 사용량 한도(429)를 초과했습니다. Google AI Studio 결제/할당량을 확인해 주세요.' };
             }
             continue;
           }
@@ -4017,7 +4021,7 @@
               <button type="button" data-download-ai-slot="${slotIndex}" style="padding:5px 9px; border-radius:8px; background-color:#ffffff; color:#047857; font-size:11.5px; font-weight:800; border:1px solid #6EE7B7; cursor:pointer;">💾 저장</button>
             </div>
           </div>
-          <img src="${imageSrc}" alt="사진 ${slotIndex}" style="width:100%; max-height:360px; object-fit:cover; border-radius:10px; display:block;" />
+          <img src="${escapeHtml(imageSrc)}" alt="사진 ${slotIndex}" style="width:100%; max-height:360px; object-fit:cover; border-radius:10px; display:block;" />
         `;
       }
       updateLiveSeoScoreboard();
@@ -4161,7 +4165,7 @@
           </div>
           ${
             dataUrl
-              ? `<img src="${dataUrl}" alt="사진 ${photoIndex}" style="width:100%; max-height:300px; object-fit:cover; border-radius:10px; display:block;" />`
+              ? `<img src="${escapeHtml(dataUrl)}" alt="사진 ${photoIndex}" style="width:100%; max-height:300px; object-fit:cover; border-radius:10px; display:block;" />`
               : ''
           }
         </div>
@@ -4190,11 +4194,19 @@
           const img = new Image();
           img.onload = () => {
             try {
+              const maxDim = 1280;
+              let w = img.naturalWidth || img.width;
+              let h = img.naturalHeight || img.height;
+              if (w > maxDim || h > maxDim) {
+                const ratio = Math.min(maxDim / w, maxDim / h);
+                w = Math.round(w * ratio);
+                h = Math.round(h * ratio);
+              }
               const canvas = document.createElement('canvas');
-              canvas.width = img.naturalWidth || img.width;
-              canvas.height = img.naturalHeight || img.height;
+              canvas.width = w;
+              canvas.height = h;
               const ctx = canvas.getContext('2d');
-              ctx.drawImage(img, 0, 0);
+              ctx.drawImage(img, 0, 0, w, h);
               canvas.toBlob((blob) => {
                 if (blob) resolve(blob);
                 else reject(new Error('PNG 변환 실패'));
@@ -4240,6 +4252,10 @@
         el.generatedSourceTag.classList.remove('hidden');
       } else {
         el.generatedSourceTag.classList.add('hidden');
+      }
+
+      if (el.searchFallbackBanner) {
+        el.searchFallbackBanner.classList.toggle('hidden', !options.searchFallback);
       }
 
       // 핵심 키워드 초기화 (SEO 점수판용)
@@ -4993,6 +5009,9 @@
       state.currentSourceLabel = found.sourceLabel || '📂 저장된 기록';
       state.currentPostSources = restoredSources;
       state.selectedTitleIndex = 0;
+      state.lastAction = (found.meta?.kind === 'trend' && found.meta?.topic)
+        ? { type: 'trend', topic: found.meta.topic }
+        : { type: 'photo' };
 
       const histPromptLines = Array.isArray(found.post?.sections)
         ? Array.from({ length: 10 }, (_, idx) => {
@@ -5118,6 +5137,15 @@
           inlineGenBtn.disabled = false;
           inlineGenBtn.textContent = '✨ 이 자리에 AI 이미지 생성';
         }
+      }
+    });
+
+
+    // ESC 키로 열려 있는 모달·드로어 닫기 (접근성 개선)
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!el.apiKeyModalOverlay.classList.contains('hidden')) closeApiKeyModal();
+        if (!el.historyOverlay.classList.contains('hidden')) el.historyOverlay.classList.add('hidden');
       }
     });
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>네이버 블로그 글 자동생성기 PRO | 사진 리뷰 &amp; 실시간 인기 주제 원클릭 포스팅</title>
+  <title>네이버 블로그 인플루언서 스튜디오 PRO | C-Rank·D.I.A.+·스마트블록 마스터</title>
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -128,14 +128,14 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <h1 class="text-sm sm:text-lg font-extrabold text-slate-900 tracking-tight truncate">
-              네이버 블로그 글 자동생성기
+              네이버 인플루언서 스튜디오
             </h1>
             <span class="px-1.5 py-0.5 text-[10px] font-extrabold rounded-md bg-gradient-to-r from-[#03C75A] to-teal-500 text-white tracking-wide shrink-0">
-              PRO
+              INFLUENCER PRO
             </span>
           </div>
           <p class="text-[11px] text-slate-500 truncate hidden sm:block">
-            사진 리뷰 &amp; 실시간 인기 주제 원클릭 포스팅
+            C-Rank 주제 전문성 · D.I.A.+ 1인칭 경험 · 스마트블록·홈피드 통합 포스팅 시스템
           </p>
         </div>
       </div>
@@ -186,6 +186,18 @@
           <span class="sm:hidden">키 설정</span>
         </button>
 
+        <!-- 내 글 링크(내부링크) 관리 버튼 -->
+        <button
+          type="button"
+          id="openMyLinksModalBtn"
+          class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 active:scale-[0.98] transition flex items-center gap-1.5"
+          title="이전 포스팅 내부링크(함께 읽으면 좋은 글) 관리"
+        >
+          <span>🔗</span>
+          <span class="hidden sm:inline">내 글 링크</span>
+          <span id="myLinksBadge" class="px-1.5 py-0.5 text-[10px] font-extrabold rounded-full bg-indigo-600 text-white leading-none">0</span>
+        </button>
+
         <!-- 최근 기록 버튼 -->
         <button
           type="button"
@@ -201,27 +213,37 @@
     </div>
   </header>
 
-  <!-- ==================== 상단 2탭 워크플로우 스위처 ==================== -->
+  <!-- ==================== 상단 3탭 인플루언서 워크플로우 스위처 ==================== -->
   <div class="bg-white border-b border-slate-200/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-      <div class="grid grid-cols-2 gap-2.5 max-w-2xl">
+      <div class="grid grid-cols-3 gap-2 sm:gap-2.5 max-w-4xl">
         <button
           type="button"
           id="tabPhotoBtn"
-          class="py-3 px-4 rounded-2xl text-xs sm:text-sm font-extrabold border-2 border-[#03C75A] bg-emerald-50/70 text-emerald-900 shadow-sm transition flex items-center justify-center gap-2"
+          class="py-2.5 sm:py-3 px-2.5 sm:px-4 rounded-2xl text-[11px] sm:text-sm font-extrabold border-2 border-[#03C75A] bg-emerald-50/70 text-emerald-900 shadow-sm transition flex items-center justify-center gap-1.5 sm:gap-2"
         >
-          <span class="text-base sm:text-lg">📸</span>
-          <span class="truncate">사진·방문 리뷰 작성</span>
+          <span class="text-sm sm:text-lg">📸</span>
+          <span class="truncate">사진·방문 리뷰</span>
         </button>
 
         <button
           type="button"
           id="tabTrendBtn"
-          class="py-3 px-4 rounded-2xl text-xs sm:text-sm font-bold border-2 border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 transition flex items-center justify-center gap-2 relative"
+          class="py-2.5 sm:py-3 px-2.5 sm:px-4 rounded-2xl text-[11px] sm:text-sm font-bold border-2 border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 transition flex items-center justify-center gap-1.5 sm:gap-2 relative"
         >
-          <span class="text-base sm:text-lg">🔥</span>
-          <span class="truncate">실시간 뜨는 주제 (원클릭)</span>
-          <span class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-extrabold rounded-full bg-rose-500 text-white">HOT</span>
+          <span class="text-sm sm:text-lg">🔥</span>
+          <span class="truncate">실시간 뜨는 주제</span>
+          <span class="hidden md:inline-block px-1.5 py-0.5 text-[10px] font-extrabold rounded-full bg-rose-500 text-white">HOT</span>
+        </button>
+
+        <button
+          type="button"
+          id="tabSourceBtn"
+          class="py-2.5 sm:py-3 px-2.5 sm:px-4 rounded-2xl text-[11px] sm:text-sm font-bold border-2 border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 transition flex items-center justify-center gap-1.5 sm:gap-2 relative"
+        >
+          <span class="text-sm sm:text-lg">📝</span>
+          <span class="truncate">기사·자료 재가공</span>
+          <span class="hidden md:inline-block px-1.5 py-0.5 text-[10px] font-extrabold rounded-full bg-indigo-600 text-white">PRO</span>
         </button>
       </div>
     </div>
@@ -609,6 +631,126 @@
 
         </div>
 
+
+        <!-- ================================================================ -->
+        <!-- [탭 3] 기사·자료/메모 재가공 (무사진 정보글 3분 완성)                -->
+        <!-- ================================================================ -->
+        <div id="tabSourcePanel" class="hidden space-y-5">
+
+          <!-- 상단 안내 카드 -->
+          <div class="rounded-2xl bg-gradient-to-br from-indigo-50 via-white to-emerald-50/60 border border-indigo-200/80 p-4 shadow-sm">
+            <div class="flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-lg shrink-0 shadow-sm">
+                📝
+              </div>
+              <div class="space-y-1">
+                <h2 class="text-sm font-extrabold text-indigo-950">뉴스·제품정보·메모 → 유사문서 ZERO 독창 원고 재가공</h2>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  사진이 없는 날, 뉴스 기사나 제품 스펙·메모를 붙여넣고 <strong>내 생각 1줄(D.I.A.+ 경험 포인트)</strong>만 더하면 상위노출 정보성 포스팅이 완성됩니다.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 space-y-4">
+            <!-- 글 유형 (검색 의도 선택) -->
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-2">네이버 스마트블록 공략 포맷 선택</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-source-format="비교·분석형 (A vs B)" class="source-format-chip px-3 py-2.5 rounded-xl text-xs font-bold border bg-emerald-50 border-[#03C75A] text-emerald-800 transition flex items-center justify-center gap-1.5">
+                  <span>⚖️</span><span>비교·분석형</span>
+                </button>
+                <button type="button" data-source-format="해결·가이드형 (방법/설정)" class="source-format-chip px-3 py-2.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition flex items-center justify-center gap-1.5">
+                  <span>🛠️</span><span>해결·가이드형</span>
+                </button>
+                <button type="button" data-source-format="추천·리스트형 (BEST/TOP)" class="source-format-chip px-3 py-2.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition flex items-center justify-center gap-1.5">
+                  <span>🏆</span><span>추천·리스트형</span>
+                </button>
+                <button type="button" data-source-format="이슈·핵심요약형 (3분 정리)" class="source-format-chip px-3 py-2.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition flex items-center justify-center gap-1.5">
+                  <span>⚡</span><span>이슈·핵심요약형</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 타겟 메인 키워드 -->
+            <div>
+              <label for="sourceKeywordInput" class="block text-xs font-bold text-slate-600 mb-1.5">
+                공략할 메인 SEO 키워드 <span class="text-rose-500">*</span>
+              </label>
+              <input
+                type="text"
+                id="sourceKeywordInput"
+                placeholder="예: 2027 연말정산 변경사항, 로보락 S9 맥스V 장단점"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-[#03C75A] focus:ring-2 focus:ring-emerald-100 outline-none text-sm transition"
+              />
+            </div>
+
+            <!-- 참고 자료/기사/스펙 붙여넣기 -->
+            <div>
+              <label for="sourceRawText" class="block text-xs font-bold text-slate-600 mb-1.5">
+                참고 기사·제품 설명·보도자료·메모 붙여넣기 <span class="text-rose-500">*</span>
+              </label>
+              <textarea
+                id="sourceRawText"
+                rows="6"
+                placeholder="뉴스 기사 본문, 공식 홈페이지 스펙, 유튜브 자막, 또는 대충 메모한 내용을 그대로 붙여넣으세요. 문장 구조를 완전히 새롭게 재창작해 유사문서 위험을 없앱니다."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-[#03C75A] focus:ring-2 focus:ring-emerald-100 outline-none text-sm resize-y transition"
+              ></textarea>
+            </div>
+
+            <!-- D.I.A.+ 독창성 포인트 (내 경험·의견 1줄) -->
+            <div>
+              <label for="sourceMyAngleInput" class="block text-xs font-bold text-slate-600 mb-1.5">
+                ✨ 내 경험·생각 1줄 추가 <span class="text-emerald-600 font-bold">(네이버 D.I.A.+ 상위노출 핵심!)</span>
+              </label>
+              <input
+                type="text"
+                id="sourceMyAngleInput"
+                placeholder="예: 맞벌이 아이 둘 키우는 입장에서 직접 따져보니 이 조건이 제일 중요하더라고요"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50/30 focus:bg-white focus:border-[#03C75A] focus:ring-2 focus:ring-emerald-100 outline-none text-sm transition"
+              />
+            </div>
+
+            <!-- 글 말투 선택 (탭 1·2·3 동기화) -->
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-2">원고 말투 선택 (전체 탭 동기화)</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button type="button" data-tone="아빠의 꼼꼼한 리뷰노트" class="tone-sync-chip px-3 py-2.5 rounded-xl text-xs font-bold border bg-emerald-50 border-[#03C75A] text-emerald-800 transition text-left flex items-center gap-1.5">
+                  <span>👨‍👧‍👦</span><span class="truncate">아빠의 꼼꼼한 리뷰노트</span>
+                </button>
+                <button type="button" data-tone="MZ 감성 트렌디" class="tone-sync-chip px-3 py-2.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition text-left flex items-center gap-1.5">
+                  <span>✨</span><span class="truncate">MZ 감성 트렌디</span>
+                </button>
+                <button type="button" data-tone="담백한 실사용 리뷰" class="tone-sync-chip px-3 py-2.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition text-left flex items-center gap-1.5">
+                  <span>📝</span><span class="truncate">담백한 실사용 리뷰</span>
+                </button>
+                <button type="button" data-tone="생생한 스토리텔링" class="tone-sync-chip px-3 py-2.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition text-left flex items-center gap-1.5">
+                  <span>🔥</span><span class="truncate">생생한 스토리텔링</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 탭 3 오류 배너 -->
+          <div id="sourceErrorBox" class="hidden rounded-2xl bg-rose-50 border border-rose-200 p-4 text-xs sm:text-sm text-rose-800 space-y-2.5">
+            <div class="flex items-start gap-2 font-semibold">
+              <span class="text-base leading-none mt-0.5">⚠️</span>
+              <span id="sourceErrorText" class="leading-relaxed"></span>
+            </div>
+          </div>
+
+          <!-- 탭 3 생성 버튼 -->
+          <button
+            type="button"
+            id="generateSourceBtn"
+            class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-indigo-600 to-emerald-500 hover:from-indigo-700 hover:to-emerald-600 text-white font-extrabold text-base shadow-lg shadow-indigo-200/70 active:scale-[0.99] transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            <span class="text-lg">🚀</span>
+            <span id="generateSourceBtnText">독창적 상위노출 원고로 재가공하기</span>
+          </button>
+
+        </div>
+
       </section>
 
       <!-- ==================== 우측 패널: 미리보기, 편집 & 복사 ==================== -->
@@ -785,37 +927,135 @@
           <!-- [상태 3] 생성 완료 결과 상태 -->
           <div id="resultState" class="hidden flex-1 flex flex-col">
 
-            <!-- 상단 사진생성용 텍스트 (1~10 한 번에 복사) 영역 -->
+            <!-- 실시간 검색 미적용 경고 배너 -->
+            <div id="searchFallbackBanner" class="hidden px-4 py-2.5 bg-amber-100 border-b border-amber-300 text-amber-950 text-xs font-bold flex items-center gap-2">
+              <span>⚠️</span>
+              <span>실시간 웹 검색이 적용되지 않아 AI 일반 지식으로 작성되었습니다. 최신 수치·일정·사실 여부를 게시 전 꼭 확인해 주세요.</span>
+            </div>
+
+            <!-- [인플루언서 엔진 1] 실시간 네이버 D.I.A.+ & SEO 정밀 진단 대시보드 -->
+            <div id="seoScoreboardBox" class="p-4 sm:p-5 bg-slate-900 text-white border-b border-slate-800 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-base">📊</span>
+                  <span class="text-xs sm:text-sm font-extrabold tracking-tight">네이버 D.I.A.+ &amp; SEO 정밀 진단기</span>
+                  <span id="seoGradeBadge" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">분석 중</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span id="seoScoreNumber" class="text-lg sm:text-xl font-extrabold text-[#03C75A]">0점</span>
+                  <span class="text-[11px] text-slate-400">/ 100</span>
+                </div>
+              </div>
+
+              <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                <div id="seoScoreBar" class="h-full bg-gradient-to-r from-[#03C75A] to-emerald-400 transition-all duration-300" style="width: 0%;"></div>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+                <div class="px-2.5 py-2 rounded-xl bg-slate-800/90 border border-slate-700/80 space-y-0.5">
+                  <div class="text-slate-400 font-semibold">공백 제외 글자수</div>
+                  <div id="seoCharCountText" class="font-extrabold text-white">0자</div>
+                </div>
+                <div class="px-2.5 py-2 rounded-xl bg-slate-800/90 border border-slate-700/80 space-y-0.5">
+                  <div class="flex items-center justify-between gap-1">
+                    <input
+                      type="text"
+                      id="seoTargetKeywordInput"
+                      placeholder="핵심 키워드"
+                      class="w-full bg-transparent border-b border-slate-600 focus:border-[#03C75A] outline-none text-[11px] font-bold text-emerald-300 truncate"
+                      title="핵심 키워드를 직접 수정해 본문 반복 횟수를 체크하세요"
+                    />
+                  </div>
+                  <div id="seoKeywordCountText" class="font-extrabold text-white">0회 (권장 4~7)</div>
+                </div>
+                <div class="px-2.5 py-2 rounded-xl bg-slate-800/90 border border-slate-700/80 space-y-0.5">
+                  <div class="text-slate-400 font-semibold">AI 상투어 감지</div>
+                  <div id="seoAiClicheText" class="font-extrabold text-emerald-300">0개 (깨끗)</div>
+                </div>
+                <div class="px-2.5 py-2 rounded-xl bg-slate-800/90 border border-slate-700/80 space-y-0.5">
+                  <div class="text-slate-400 font-semibold">체류시간 서식</div>
+                  <div id="seoStructureText" class="font-extrabold text-emerald-300">체크 중</div>
+                </div>
+              </div>
+              <p id="seoFeedbackText" class="text-[11px] text-slate-300 leading-relaxed"></p>
+            </div>
+
+            <!-- [인플루언서 엔진 2] 황금 롱테일 키워드 3종 + 썸네일 2줄 카피 3종 -->
+            <div class="grid grid-cols-1 xl:grid-cols-2 border-b border-slate-200/80 divide-y xl:divide-y-0 xl:divide-x divide-slate-200/80">
+              <div id="longtailKeywordBox" class="p-4 sm:p-5 bg-sky-50/40 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-sky-900 flex items-center gap-1.5">
+                    <span>💎</span>
+                    <span>황금 롱테일 키워드 3종 (경쟁 강도)</span>
+                  </span>
+                  <button
+                    type="button"
+                    id="copyAllLongtailBtn"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-sky-800 bg-white hover:bg-sky-100 border border-sky-200 transition"
+                  >전체 복사</button>
+                </div>
+                <div id="longtailKeywordsList" class="space-y-2"></div>
+              </div>
+
+              <div id="thumbnailCopyBox" class="p-4 sm:p-5 bg-rose-50/35 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-rose-900 flex items-center gap-1.5">
+                    <span>🎯</span>
+                    <span>썸네일용 2줄 카피 (클릭률 CTR 상승)</span>
+                  </span>
+                  <span class="text-[10px] font-bold text-rose-600 bg-rose-100 px-2 py-0.5 rounded-full">미리캔버스·캔바</span>
+                </div>
+                <div id="thumbnailCopiesList" class="space-y-2"></div>
+              </div>
+            </div>
+
+            <!-- [인플루언서 엔진 3] 수동 이미지 제작 전용 '초정밀 프롬프트 복사관' -->
             <div id="photoPromptBox" class="hidden p-5 sm:p-6 bg-amber-50/50 border-b border-slate-200/80 space-y-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs font-extrabold text-amber-900 flex items-center gap-1.5">
-                  <span>🎨</span>
-                  <span>사진생성용 텍스트 (1 ~ 10 한 번에 복사)</span>
-                </span>
-                <button
-                  type="button"
-                  id="copyAllPhotoPromptsBtn"
-                  class="px-3 py-1.5 rounded-xl text-xs font-extrabold text-white bg-amber-600 hover:bg-amber-700 active:scale-[0.98] transition flex items-center gap-1.5 shadow-sm"
-                >
-                  <span>📋</span>
-                  <span>1~10 전체 복사</span>
-                </button>
+                <div class="space-y-0.5">
+                  <span class="text-xs font-extrabold text-amber-950 flex items-center gap-1.5">
+                    <span>🎨</span>
+                    <span>수동 이미지 제작용 초정밀 프롬프트 (Gemini · Whisk · 미드저니 최적화)</span>
+                  </span>
+                  <p class="text-[11px] text-amber-800/80">
+                    대표 썸네일 + 본문 핵심 컷 프롬프트입니다. 복사해서 원하시는 이미지 AI에 붙여넣기만 하세요.
+                  </p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    id="copyAllPhotoPromptsBtn"
+                    class="px-3 py-1.5 rounded-xl text-xs font-extrabold text-white bg-amber-600 hover:bg-amber-700 active:scale-[0.98] transition flex items-center gap-1.5 shadow-sm"
+                  >
+                    <span>📋</span>
+                    <span>전체 복사 (한+영)</span>
+                  </button>
+                  <button
+                    type="button"
+                    id="copyEnglishPhotoPromptsBtn"
+                    class="px-3 py-1.5 rounded-xl text-xs font-extrabold text-amber-900 bg-white hover:bg-amber-100 border border-amber-300 active:scale-[0.98] transition flex items-center gap-1 shadow-sm"
+                    title="Google Whisk / 미드저니용 영문 프롬프트만 깔끔하게 복사"
+                  >
+                    <span>🌐</span>
+                    <span>영문만 복사</span>
+                  </button>
+                </div>
               </div>
               <textarea
                 id="photoPromptTextArea"
                 rows="6"
                 readonly
                 class="w-full px-3.5 py-2.5 rounded-xl border border-amber-200 bg-white focus:border-amber-400 outline-none text-xs text-slate-800 leading-relaxed font-mono resize-y"
-                placeholder="생성 사진 1~10용 프롬프트 텍스트가 여기에 표시됩니다."
+                placeholder="수동 이미지 생성용 프롬프트가 여기에 표시됩니다."
               ></textarea>
             </div>
 
-            <!-- 추천 제목 3종 선택 & 제목 복사 영역 -->
+            <!-- 추천 제목 5종 (검색 SEO 3종 + 네이버 홈피드 추천판 2종) -->
             <div class="p-5 sm:p-6 bg-emerald-50/40 border-b border-slate-200/80">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <span class="text-xs font-extrabold text-emerald-800 flex items-center gap-1.5">
                   <span>✨</span>
-                  <span>추천 제목 3종 (선택해서 본문에 적용)</span>
+                  <span>추천 제목 5종 (🔍 검색 SEO 3종 + 🔥 네이버 홈피드용 2종)</span>
                 </span>
                 <div class="flex items-center gap-1.5 shrink-0">
                   <button
@@ -837,9 +1077,42 @@
               <div id="titleChoices" class="space-y-2"></div>
             </div>
 
+            <!-- [인플루언서 엔진 4] 원클릭 본문 고도화 툴바 (AI 티 제거 / FAQ 추가 / 내부링크 삽입) -->
+            <div class="px-5 sm:px-6 py-3 bg-slate-50 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold text-slate-600 flex items-center gap-1">
+                <span>⚡</span><span>인플루언서 원클릭 부스터:</span>
+              </span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  id="humanizePostBtn"
+                  class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 active:scale-[0.98] transition flex items-center gap-1 shadow-sm disabled:opacity-60"
+                  title="전형적인 AI 상투어·번역투를 자연스러운 1인칭 블로거 구어체로 다듬습니다"
+                >
+                  <span>🪄</span><span id="humanizePostBtnText">AI 티 제거 (휴먼라이징)</span>
+                </button>
+                <button
+                  type="button"
+                  id="insertFaqBtn"
+                  class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold text-emerald-800 bg-emerald-100 hover:bg-emerald-200 border border-emerald-300/80 active:scale-[0.98] transition flex items-center gap-1 disabled:opacity-60"
+                  title="네이버 스마트블록·체류시간에 강력한 자주 묻는 질문(Q&A) 3개를 본문에 추가합니다"
+                >
+                  <span>❓</span><span id="insertFaqBtnText">스마트블록 FAQ 추가</span>
+                </button>
+                <button
+                  type="button"
+                  id="insertInternalLinksBtn"
+                  class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold text-indigo-800 bg-indigo-100 hover:bg-indigo-200 border border-indigo-300/80 active:scale-[0.98] transition flex items-center gap-1"
+                  title="저장해 둔 내 이전 글 목록을 '함께 읽으면 좋은 글' 내부링크 박스로 본문 하단에 삽입합니다"
+                >
+                  <span>🔗</span><span>내 이전 글 링크 삽입</span>
+                </button>
+              </div>
+            </div>
+
             <!-- 본문 직접 편집 안내 -->
             <div class="px-5 sm:px-8 pt-4 pb-1 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-              <span>💡 아래 본문을 클릭해 수정한 뒤 <strong>[본문 서식 그대로 복사]</strong>를 누르면 수정 내용이 그대로 복사됩니다.</span>
+              <span>💡 아래 본문을 클릭해 수정하면 상단 SEO 점수가 실시간으로 바뀝니다. 완료 후 <strong>[본문 서식 그대로 복사]</strong>를 누르세요.</span>
             </div>
 
             <!-- 네이버 블로그 스타일 편집 가능 본문 -->
@@ -987,6 +1260,58 @@
     </div>
   </div>
 
+  <!-- ==================== 내 글 링크(내부링크) 관리 모달 ==================== -->
+  <div id="myLinksModalOverlay" role="dialog" aria-modal="true" aria-label="내 블로그 이전 글 링크 관리" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-indigo-50/70">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🔗</span>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">내 이전 글(내부링크) 관리</h3>
+            <p class="text-[11px] text-slate-500">글 하단에 연관 글을 연결하면 블로그 체류시간과 C-Rank가 올라갑니다</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          id="closeMyLinksModalBtn"
+          class="w-8 h-8 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-slate-900 flex items-center justify-center transition"
+          aria-label="닫기"
+        >✕</button>
+      </div>
+
+      <div class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+        <div class="space-y-2.5 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+          <p class="text-xs font-extrabold text-slate-800">➕ 새 블로그 글 링크 등록</p>
+          <input
+            type="text"
+            id="myLinkTitleInput"
+            placeholder="글 제목 (예: 겨울철 보일러 외출모드 vs 예약모드 가스비 절약법)"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-indigo-500 outline-none text-xs sm:text-sm"
+          />
+          <input
+            type="url"
+            id="myLinkUrlInput"
+            placeholder="블로그 글 URL (예: https://blog.naver.com/아이디/223...)"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-indigo-500 outline-none text-xs sm:text-sm font-mono"
+          />
+          <button
+            type="button"
+            id="addMyLinkBtn"
+            class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition shadow-sm"
+          >목록에 추가하기</button>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-slate-700">저장된 내 글 목록</span>
+            <button type="button" id="insertLinksFromModalBtn" class="px-3 py-1 rounded-lg bg-[#03C75A] hover:bg-[#02b350] text-white text-[11px] font-extrabold transition">현재 본문에 바로 삽입</button>
+          </div>
+          <div id="myLinksList" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== 최근 생성 기록 사이드 드로어 ==================== -->
   <div id="historyOverlay" role="dialog" aria-modal="true" aria-label="최근 생성 기록" class="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm hidden">
     <div class="fixed inset-y-0 right-0 max-w-md w-full bg-white shadow-2xl flex flex-col">
@@ -1029,6 +1354,7 @@
     const HISTORY_STORAGE_KEY = 'naver_blog_gen_history_v4';
     const LEGACY_HISTORY_KEYS = ['naver_blog_gen_history_v3', 'naver_blog_gen_history_v2'];
     const FIXED_OUTRO_STORAGE_KEY = 'naver_blog_gen_fixed_outro';
+    const MY_LINKS_STORAGE_KEY = 'naver_blog_gen_my_links_v1';
     const DEFAULT_FIXED_OUTRO =
       '오늘 정리해 드린 내용이 도움이 되셨다면 공감(❤️)과 서로이웃 추가 부탁드려요! 궁금한 점은 댓글로 편하게 남겨주세요 😊';
 
@@ -1046,7 +1372,8 @@
     }
 
     const state = {
-      activeTab: 'photo', // 'photo' | 'trend'
+      activeTab: 'photo', // 'photo' | 'trend' | 'source'
+      sourceFormat: '비교·분석형 (A vs B)',
       mode: 'ai', // 'ai' | 'offline'
       userApiKey: '',
 
@@ -1071,7 +1398,11 @@
       currentPost: null,
       currentSourceLabel: '',
       currentPostSources: [],
-      photoPromptTexts: [], // 상단 한 번에 복사할 사진생성용 텍스트 1~10 목록
+      photoPromptTexts: [], // 상단 수동 이미지 제작용 프롬프트 (한+영)
+      photoPromptEnOnly: [], // 영문만 복사(Whisk/미드저니용)
+      seoTargetKeyword: '',
+      combinedTitles: [],
+      myLinks: [], // [{ id, title, url }]
       selectedTitleIndex: 0,
       fixedOutro: DEFAULT_FIXED_OUTRO,
       history: [],
@@ -1088,6 +1419,8 @@
       headerModeAiBtn: document.getElementById('headerModeAiBtn'),
       headerModeOfflineBtn: document.getElementById('headerModeOfflineBtn'),
       openApiKeyModalBtn: document.getElementById('openApiKeyModalBtn'),
+      openMyLinksModalBtn: document.getElementById('openMyLinksModalBtn'),
+      myLinksBadge: document.getElementById('myLinksBadge'),
       openHistoryBtn: document.getElementById('openHistoryBtn'),
       historyBadge: document.getElementById('historyBadge'),
 
@@ -1096,6 +1429,15 @@
       tabTrendBtn: document.getElementById('tabTrendBtn'),
       tabPhotoPanel: document.getElementById('tabPhotoPanel'),
       tabTrendPanel: document.getElementById('tabTrendPanel'),
+      tabSourceBtn: document.getElementById('tabSourceBtn'),
+      tabSourcePanel: document.getElementById('tabSourcePanel'),
+      sourceKeywordInput: document.getElementById('sourceKeywordInput'),
+      sourceRawText: document.getElementById('sourceRawText'),
+      sourceMyAngleInput: document.getElementById('sourceMyAngleInput'),
+      sourceErrorBox: document.getElementById('sourceErrorBox'),
+      sourceErrorText: document.getElementById('sourceErrorText'),
+      generateSourceBtn: document.getElementById('generateSourceBtn'),
+      generateSourceBtnText: document.getElementById('generateSourceBtnText'),
 
       // 탭 1
       demoFillBtn: document.getElementById('demoFillBtn'),
@@ -1155,7 +1497,34 @@
       resultState: document.getElementById('resultState'),
       photoPromptBox: document.getElementById('photoPromptBox'),
       photoPromptTextArea: document.getElementById('photoPromptTextArea'),
+      searchFallbackBanner: document.getElementById('searchFallbackBanner'),
+      seoScoreboardBox: document.getElementById('seoScoreboardBox'),
+      seoGradeBadge: document.getElementById('seoGradeBadge'),
+      seoScoreNumber: document.getElementById('seoScoreNumber'),
+      seoScoreBar: document.getElementById('seoScoreBar'),
+      seoCharCountText: document.getElementById('seoCharCountText'),
+      seoTargetKeywordInput: document.getElementById('seoTargetKeywordInput'),
+      seoKeywordCountText: document.getElementById('seoKeywordCountText'),
+      seoAiClicheText: document.getElementById('seoAiClicheText'),
+      seoStructureText: document.getElementById('seoStructureText'),
+      seoFeedbackText: document.getElementById('seoFeedbackText'),
+      longtailKeywordsList: document.getElementById('longtailKeywordsList'),
+      copyAllLongtailBtn: document.getElementById('copyAllLongtailBtn'),
+      thumbnailCopiesList: document.getElementById('thumbnailCopiesList'),
       copyAllPhotoPromptsBtn: document.getElementById('copyAllPhotoPromptsBtn'),
+      copyEnglishPhotoPromptsBtn: document.getElementById('copyEnglishPhotoPromptsBtn'),
+      humanizePostBtn: document.getElementById('humanizePostBtn'),
+      humanizePostBtnText: document.getElementById('humanizePostBtnText'),
+      insertFaqBtn: document.getElementById('insertFaqBtn'),
+      insertFaqBtnText: document.getElementById('insertFaqBtnText'),
+      insertInternalLinksBtn: document.getElementById('insertInternalLinksBtn'),
+      myLinksModalOverlay: document.getElementById('myLinksModalOverlay'),
+      closeMyLinksModalBtn: document.getElementById('closeMyLinksModalBtn'),
+      myLinkTitleInput: document.getElementById('myLinkTitleInput'),
+      myLinkUrlInput: document.getElementById('myLinkUrlInput'),
+      addMyLinkBtn: document.getElementById('addMyLinkBtn'),
+      insertLinksFromModalBtn: document.getElementById('insertLinksFromModalBtn'),
+      myLinksList: document.getElementById('myLinksList'),
       copySelectedTitleBtn: document.getElementById('copySelectedTitleBtn'),
       regenerateBtn: document.getElementById('regenerateBtn'),
       titleChoices: document.getElementById('titleChoices'),
@@ -1609,18 +1978,17 @@
     }
 
     function switchMainTab(tab) {
-      state.activeTab = tab === 'trend' ? 'trend' : 'photo';
-      if (state.activeTab === 'photo') {
-        el.tabPhotoBtn.className = 'py-3 px-4 rounded-2xl text-xs sm:text-sm font-extrabold border-2 border-[#03C75A] bg-emerald-50/70 text-emerald-900 shadow-sm transition flex items-center justify-center gap-2';
-        el.tabTrendBtn.className = 'py-3 px-4 rounded-2xl text-xs sm:text-sm font-bold border-2 border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 transition flex items-center justify-center gap-2 relative';
-        el.tabPhotoPanel.classList.remove('hidden');
-        el.tabTrendPanel.classList.add('hidden');
-      } else {
-        el.tabTrendBtn.className = 'py-3 px-4 rounded-2xl text-xs sm:text-sm font-extrabold border-2 border-[#03C75A] bg-emerald-50/70 text-emerald-900 shadow-sm transition flex items-center justify-center gap-2 relative';
-        el.tabPhotoBtn.className = 'py-3 px-4 rounded-2xl text-xs sm:text-sm font-bold border-2 border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 transition flex items-center justify-center gap-2';
-        el.tabTrendPanel.classList.remove('hidden');
-        el.tabPhotoPanel.classList.add('hidden');
-      }
+      state.activeTab = (tab === 'trend' || tab === 'source') ? tab : 'photo';
+      const activeCls = 'py-2.5 sm:py-3 px-2.5 sm:px-4 rounded-2xl text-[11px] sm:text-sm font-extrabold border-2 border-[#03C75A] bg-emerald-50/70 text-emerald-900 shadow-sm transition flex items-center justify-center gap-1.5 sm:gap-2 relative';
+      const idleCls = 'py-2.5 sm:py-3 px-2.5 sm:px-4 rounded-2xl text-[11px] sm:text-sm font-bold border-2 border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 transition flex items-center justify-center gap-1.5 sm:gap-2 relative';
+
+      el.tabPhotoBtn.className = state.activeTab === 'photo' ? activeCls : idleCls;
+      el.tabTrendBtn.className = state.activeTab === 'trend' ? activeCls : idleCls;
+      if (el.tabSourceBtn) el.tabSourceBtn.className = state.activeTab === 'source' ? activeCls : idleCls;
+
+      el.tabPhotoPanel.classList.toggle('hidden', state.activeTab !== 'photo');
+      el.tabTrendPanel.classList.toggle('hidden', state.activeTab !== 'trend');
+      if (el.tabSourcePanel) el.tabSourcePanel.classList.toggle('hidden', state.activeTab !== 'source');
     }
 
     function hideAllErrorBoxes() {
@@ -1658,6 +2026,7 @@
 
     el.tabPhotoBtn.addEventListener('click', () => switchMainTab('photo'));
     el.tabTrendBtn.addEventListener('click', () => switchMainTab('trend'));
+    if (el.tabSourceBtn) el.tabSourceBtn.addEventListener('click', () => switchMainTab('source'));
     el.headerModeAiBtn.addEventListener('click', () => {
       setAppMode('ai');
       showToast('AI 생성 (Gemini) 모드로 전환했어요 ✨', 'info');
@@ -2003,6 +2372,18 @@
       state.trendCategory = val;
     });
 
+    document.querySelectorAll('.source-format-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.source-format-chip').forEach((c) => {
+          c.classList.remove('bg-emerald-50', 'border-[#03C75A]', 'text-emerald-800', 'font-bold');
+          c.classList.add('bg-white', 'border-slate-200', 'text-slate-600', 'font-semibold');
+        });
+        chip.classList.remove('bg-white', 'border-slate-200', 'text-slate-600', 'font-semibold');
+        chip.classList.add('bg-emerald-50', 'border-[#03C75A]', 'text-emerald-800', 'font-bold');
+        state.sourceFormat = chip.dataset.sourceFormat || '비교·분석형 (A vs B)';
+      });
+    });
+
     function setPeopleCount(nextVal) {
       const clamped = Math.min(10, Math.max(1, Number(nextVal) || 1));
       state.peopleCount = clamped;
@@ -2195,6 +2576,21 @@
     "highlightTip": "가장 유용한 핵심 꿀팁 1줄",
     "oneLineReview": "한줄 총평"
   },
+  "homefeedTitles": ["네이버 홈피드 클릭 폭발 제목 1 (호기심·경험 강조)", "네이버 홈피드 클릭 폭발 제목 2 (반전·결론 강조)"],
+  "longtailKeywords": [
+    {"keyword": "세부 롱테일 키워드 1", "competition": "하", "reason": "신생 블로그 상위노출 추천 이유 1줄"},
+    {"keyword": "세부 롱테일 키워드 2", "competition": "중", "reason": "검색 의도 적중 이유 1줄"},
+    {"keyword": "세부 롱테일 키워드 3", "competition": "하", "reason": "저장률 높은 이유 1줄"}
+  ],
+  "thumbnailCopies": [
+    "첫째 줄 짧은 훅\n둘째 줄 핵심 포인트",
+    "첫째 줄 궁금증 유발\n둘째 줄 결론 한 줄",
+    "첫째 줄 주제 요약\n둘째 줄 솔직 비교"
+  ],
+  "faq": [
+    {"q": "독자가 가장 많이 묻는 질문 1?", "a": "명쾌하고 실용적인 답변 1~2문장"},
+    {"q": "독자가 가장 많이 묻는 질문 2?", "a": "명쾌하고 실용적인 답변 1~2문장"}
+  ],
   "hashtags": ["키워드1", "키워드2", "...최소 10개"]
 }
       `.trim();
@@ -2707,6 +3103,21 @@
     "highlightTip": "독자가 바로 써먹을 핵심 꿀팁 1줄",
     "oneLineReview": "한줄 핵심 요약"
   },
+  "homefeedTitles": ["네이버 홈피드 클릭 폭발 제목 1 (호기심·경험 강조)", "네이버 홈피드 클릭 폭발 제목 2 (반전·결론 강조)"],
+  "longtailKeywords": [
+    {"keyword": "세부 롱테일 키워드 1", "competition": "하", "reason": "신생 블로그 상위노출 추천 이유 1줄"},
+    {"keyword": "세부 롱테일 키워드 2", "competition": "중", "reason": "검색 의도 적중 이유 1줄"},
+    {"keyword": "세부 롱테일 키워드 3", "competition": "하", "reason": "저장률 높은 이유 1줄"}
+  ],
+  "thumbnailCopies": [
+    "첫째 줄 짧은 훅\n둘째 줄 핵심 포인트",
+    "첫째 줄 궁금증 유발\n둘째 줄 결론 한 줄",
+    "첫째 줄 주제 요약\n둘째 줄 솔직 비교"
+  ],
+  "faq": [
+    {"q": "독자가 가장 많이 묻는 질문 1?", "a": "명쾌하고 실용적인 답변 1~2문장"},
+    {"q": "독자가 가장 많이 묻는 질문 2?", "a": "명쾌하고 실용적인 답변 1~2문장"}
+  ],
   "hashtags": ["키워드1", "키워드2", "...최소 10개"]
 }
           `.trim();
@@ -2818,6 +3229,10 @@
     el.regenerateBtn.addEventListener('click', () => {
       if (state.lastAction && state.lastAction.type === 'trend' && state.lastAction.topic) {
         generatePostFromTopicObject(state.lastAction.topic);
+        return;
+      }
+      if (state.lastAction && state.lastAction.type === 'source') {
+        handleGenerateSourcePost();
         return;
       }
       handleGeneratePhotoPost();
@@ -3405,6 +3820,638 @@
 
 
 
+
+    // =========================================================================
+    // 10-B. 인플루언서 마스터 엔진 (기사·자료 재가공, D.I.A.+ SEO 진단, AI 티 제거, FAQ, 내부링크, 정밀 프롬프트)
+    // =========================================================================
+    const AI_CLICHE_PATTERNS = [
+      '알아보겠습니다', '살펴보겠습니다', '결론적으로', '다양한 측면에서',
+      '매우 중요합니다', '도움이 되셨길 바랍니다', '것으로 보입니다',
+      '할 수 있습니다', '유의해야 합니다', '참고하시기 바랍니다', '제시해 드립니다'
+    ];
+
+    function showSourceError(msg) {
+      if (!el.sourceErrorBox || !el.sourceErrorText) return;
+      if (!msg) {
+        el.sourceErrorBox.classList.add('hidden');
+        return;
+      }
+      el.sourceErrorText.textContent = msg;
+      el.sourceErrorBox.classList.remove('hidden');
+    }
+
+    async function handleGenerateSourcePost() {
+      if (state.isGenerating) return;
+
+      const keyword = (el.sourceKeywordInput?.value || '').trim();
+      const rawText = (el.sourceRawText?.value || '').trim();
+      const myAngle = (el.sourceMyAngleInput?.value || '').trim();
+
+      if (!keyword) {
+        showSourceError('공략할 메인 SEO 키워드를 입력해 주세요.');
+        el.sourceKeywordInput?.focus();
+        return;
+      }
+      if (rawText.length < 20) {
+        showSourceError('재가공할 기사·자료·메모 내용을 최소 20자 이상 붙여넣어 주세요.');
+        el.sourceRawText?.focus();
+        return;
+      }
+
+      showSourceError('');
+      state.lastAction = { type: 'source', keyword, rawText, myAngle, format: state.sourceFormat };
+      state.isGenerating = true;
+      if (el.generateSourceBtn) el.generateSourceBtn.disabled = true;
+
+      const isOffline = state.mode === 'offline';
+      startLoadingUI({
+        title: `📝 "${keyword}" 독창 원고 재가공 중`,
+        subtitle: isOffline
+          ? '오프라인 스마트 템플릿으로 재구성하고 있어요'
+          : '유사문서 ZERO 구조로 네이버 상위노출 원고를 재창작하고 있어요 (약 8~15초)',
+        isOffline,
+      });
+
+      if (window.innerWidth < 1024) {
+        el.previewSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      try {
+        let postData = null;
+        let sourceLabel = '';
+
+        if (isOffline) {
+          await new Promise((resolve) => setTimeout(resolve, 320));
+          postData = generateOfflineTrendPostTemplate(
+            {
+              title: keyword,
+              category: state.sourceFormat,
+              coreKeyword: keyword.replace(/\s+/g, ''),
+              reason: myAngle || rawText.slice(0, 90),
+              keywords: [keyword.replace(/\s+/g, ''), '총정리', '핵심비교', '실전꿀팁'],
+            },
+            state.tone
+          );
+          sourceLabel = '⚡ 오프라인 자료 재가공 템플릿';
+        } else {
+          const todayStr = getCurrentKoreanDateText();
+          const systemText = `
+너는 대한민국 네이버 인플루언서·C-Rank 상위노출 전문 에디터야.
+사용자가 제공한 참고 자료(뉴스·스펙·메모)의 핵심 팩트만 정확히 추출하되, 문장 구조와 표현은 100% 새롭게 재창작해서 네이버 유사문서(저품질) 위험이 전혀 없는 독창적 블로그 원고를 JSON으로 작성해.
+
+[핵심 규칙]
+1. 말투/스타일: ${state.tone} (${getToneInstruction(state.tone)})
+2. AI 티 절대 금지: "알아보겠습니다", "살펴보겠습니다", "결론적으로", "다양한 측면에서", "도움이 되셨길 바랍니다" 같은 전형적인 AI 번역투·상투어를 쓰지 말고, 실제 한국 블로거가 경험하며 말하는 자연스러운 구어체로 써라.
+3. D.I.A.+ 독창성 반영: 사용자의 개인 의견("${myAngle || '실생활 독자 관점에서 꼭 따져볼 실속 기준'}")을 도입부와 본문 곳곳에 1인칭 시점으로 자연스럽게 녹여라.
+4. 포맷: ${state.sourceFormat} 구조에 맞춰 모바일 짧은 호흡(문단당 40~90자), 강조 문법(**볼드**, ==형광펜==, [[네이버그린]])을 본문에만 적용하고 제목에는 기호를 절대 쓰지 마.
+5. 구성: 검색 SEO 제목 3개 + 홈피드 클릭 폭발 제목 2개 + 도입 3문단 + 본문 섹션 6~8개(photoIndex 1~6) + 핵심 비교표 + 체크리스트 4~5개 + FAQ 2~3개 + 마무리 2문단 + 롱테일 키워드 3개 + 썸네일 2줄 카피 3개 + 해시태그 12~14개.
+6. 반드시 순수 JSON만 출력하고 앞뒤 설명을 붙이지 마.
+          `.trim();
+
+          const userPrompt = `
+오늘 날짜(${todayStr}) 기준으로 아래 자료를 바탕으로 "${keyword}" 블로그 포스팅을 재창작해 주세요.
+
+- 메인 SEO 키워드: ${keyword}
+- 공략 포맷: ${state.sourceFormat}
+- 내 1줄 경험/의견: ${myAngle || '없음 (실생활 사용자 관점으로 솔직하게 정리)'}
+- 참고 원본 자료:
+---
+${rawText.slice(0, 6000)}
+---
+
+[출력 JSON 형식]
+{
+  "titles": ["검색 SEO 제목 1", "검색 SEO 제목 2", "검색 SEO 제목 3"],
+  "homefeedTitles": ["네이버 홈피드용 호기심 제목 1", "네이버 홈피드용 결론/반전 제목 2"],
+  "introParagraphs": ["도입 1", "도입 2", "도입 3"],
+  "sections": [
+    {
+      "subtitle": "이모지 포함 소제목",
+      "quote": "핵심 인용구 1문장",
+      "photoIndex": 1,
+      "photoCaption": "이 위치에 어울리는 구체적인 사진 설명",
+      "paragraphs": ["짧은 문단 1", "짧은 문단 2", "짧은 문단 3"]
+    }
+  ],
+  "comparisonTable": {
+    "title": "📊 한눈에 보는 핵심 비교표",
+    "headers": ["항목", "핵심 내용", "체크 포인트"],
+    "rows": [["항목1", "내용1", "포인트1"], ["항목2", "내용2", "포인트2"], ["항목3", "내용3", "포인트3"]]
+  },
+  "checklistTitle": "✅ 놓치면 손해 보는 체크리스트",
+  "checklist": ["체크 1", "체크 2", "체크 3", "체크 4"],
+  "faq": [
+    {"q": "자주 묻는 질문 1?", "a": "명쾌한 답변 1"},
+    {"q": "자주 묻는 질문 2?", "a": "명쾌한 답변 2"}
+  ],
+  "outroParagraphs": ["마무리 1", "마무리 2"],
+  "summary": {
+    "placeName": "${keyword}",
+    "address": "${state.sourceFormat} · ${todayStr} 정리",
+    "visitInfo": "메인 키워드: ${keyword}",
+    "highlightTip": "독자가 바로 써먹을 핵심 꿀팁 1줄",
+    "oneLineReview": "한줄 핵심 요약"
+  },
+  "longtailKeywords": [
+    {"keyword": "세부 롱테일 1", "competition": "하", "reason": "추천 이유"},
+    {"keyword": "세부 롱테일 2", "competition": "중", "reason": "추천 이유"},
+    {"keyword": "세부 롱테일 3", "competition": "하", "reason": "추천 이유"}
+  ],
+  "thumbnailCopies": [
+    "첫째 줄 짧은 훅\n둘째 줄 핵심 포인트",
+    "첫째 줄 궁금증 유발\n둘째 줄 결론 한 줄",
+    "첫째 줄 주제 요약\n둘째 줄 솔직 정리"
+  ],
+  "hashtags": ["키워드1", "키워드2", "...최소 10개"]
+}
+          `.trim();
+
+          const apiResult = await invokeGemini({
+            payload: {
+              systemInstruction: { parts: [{ text: systemText }] },
+              contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+            },
+            useSearch: false,
+          });
+          postData = extractJsonSafely(apiResult.text);
+          sourceLabel = `${apiResult.sourceLabel} · 자료 재가공`;
+        }
+
+        const promptsBuilt = buildPrecisionManualPrompts(postData, keyword);
+        state.photoPromptTexts = promptsBuilt.fullLines;
+        state.photoPromptEnOnly = promptsBuilt.enLines;
+
+        finalizeAndRenderPost(postData, [], {
+          photos: [],
+          photoPromptTexts: state.photoPromptTexts,
+          sourceLabel,
+          historyMeta: {
+            kind: 'source',
+            category: state.sourceFormat,
+            subject: keyword,
+          },
+        });
+        showToast('유사문서 ZERO 독창 원고가 완성되었어요! 🚀');
+      } catch (err) {
+        restoreUiAfterError();
+        showSourceError(`원고 재가공 중 오류가 발생했습니다 (${err.message}).`);
+        showToast('원고 재가공에 실패했어요.', 'error');
+      } finally {
+        state.isGenerating = false;
+        if (el.generateSourceBtn) el.generateSourceBtn.disabled = false;
+      }
+    }
+
+    function mapKoreanToEnglishVisual(text) {
+      const t = String(text || '');
+      const hints = [];
+      if (/보일러|난방|외출모드|예약모드|온도조절기|가스비/.test(t)) hints.push('modern Korean apartment digital boiler thermostat on clean wall, warm cozy living room');
+      if (/가습기|습도/.test(t)) hints.push('sleek modern stainless humidifier misting on wooden table in bright Korean apartment');
+      if (/청소기|로봇청소기/.test(t)) hints.push('modern robot vacuum cleaner on clean wooden apartment floor');
+      if (/마우스|키보드|데스크|태블릿|충전기|노트북|IT|전자/.test(t)) hints.push('minimalist modern desk setup with laptop and tech gadgets, bright natural daylight');
+      if (/맛집|피자|파스타|훠궈|음식|밀키트|카페|먹거리|케이크|홈파티/.test(t)) hints.push('appetizing restaurant table with delicious food, warm natural lighting, food photography');
+      if (/숙소|풀빌라|온천|호텔|호캉스|여행|캠핑|노천탕/.test(t)) hints.push('cozy luxury Korean resort hotel interior with scenic window view, warm lighting');
+      if (/연말정산|카드|포인트|재테크|금융|건강검진/.test(t)) hints.push('clean modern home desk with laptop, coffee cup, notebook and pen in bright daylight');
+      if (/결로|단열|창문|커튼|정리|수납|세탁|패딩|살림|생활/.test(t)) hints.push('neatly organized bright Korean apartment interior, clean cozy lifestyle photography');
+      if (hints.length === 0) hints.push('clean bright modern Korean lifestyle scene, editorial photography');
+      return hints.join(', ');
+    }
+
+    function buildPrecisionManualPrompts(postData, subjectText) {
+      const cleanSub = cleanTitleText(subjectText || postData?.summary?.placeName || '블로그 주제');
+      const sections = Array.isArray(postData?.sections) ? postData.sections : [];
+      const fullLines = [
+        `[대표 썸네일 + 본문용 수동 이미지 생성 프롬프트]`,
+        `주제: ${cleanSub}`,
+        `추천 도구: Gemini 웹 / Google Whisk(ImageFX) / 미드저니 (4:3 비율, 텍스트·워터마크 제외)`,
+        '',
+      ];
+      const enLines = [];
+
+      const thumbEn = `Hero editorial cover photograph representing ${mapKoreanToEnglishVisual(cleanSub)}, warm natural daylight, clean composition with negative space for title, 4:3, photorealistic, no text, no watermark`;
+      fullLines.push(`0) [대표 썸네일 컷] ${cleanSub} 대표 분위기 연출 사진`);
+      fullLines.push(`   EN: ${thumbEn}`);
+      enLines.push(`[Thumbnail] ${thumbEn}`);
+
+      const seen = new Set();
+      sections.forEach((sec, idx) => {
+        const pIdx = Number(sec?.photoIndex) || (idx + 1);
+        if (seen.has(pIdx)) return;
+        seen.add(pIdx);
+        const cap = String(sec?.photoCaption || sec?.subtitle || `${cleanSub} 장면 ${pIdx}`).trim();
+        const en = `Realistic Korean blog editorial photograph of ${mapKoreanToEnglishVisual(cleanSub + ' ' + cap)}, scene ${pIdx}, natural soft daylight, sharp focus, 4:3 aspect ratio, no text, no watermark`;
+        fullLines.push(`${pIdx}) [사진 ${pIdx} 위치] ${cap}`);
+        fullLines.push(`   EN: ${en}`);
+        enLines.push(`[Photo ${pIdx}] ${en}`);
+      });
+
+      return { fullLines, enLines };
+    }
+
+    function buildFallbackLongtailKeywords(postData, subjectText) {
+      const base = cleanTitleText(subjectText || postData?.summary?.placeName || '핵심주제')
+        .replace(/[^가-힣a-zA-Z0-9\s]/g, ' ')
+        .trim();
+      const words = base.split(/\s+/).filter((w) => w.length >= 2);
+      const primary = words.slice(0, 2).join(' ') || '핵심주제';
+      const firstTag = (Array.isArray(postData?.hashtags) && postData.hashtags[0])
+        ? String(postData.hashtags[0]).replace(/^#+/, '')
+        : primary.replace(/\s+/g, '');
+
+      return [
+        { keyword: `${primary} 실사용 장단점`, competition: '하', reason: '구매·방문 직전 독자가 검색하는 세부 키워드로 신생 블로그도 1페이지 노출에 유리해요.' },
+        { keyword: `${firstTag} 비교 추천 기준`, competition: '중', reason: '비교표와 체크리스트가 포함된 글의 체류 시간이 길어 검색 유입이 꾸준히 쌓여요.' },
+        { keyword: `${primary} 실패 없는 꿀팁`, competition: '하', reason: '경쟁 문서가 적고 저장·공유 비율이 높은 롱테일 키워드예요.' },
+      ];
+    }
+
+    function buildFallbackThumbnailCopies(postData, subjectText) {
+      const cleanSub = cleanTitleText(subjectText || postData?.summary?.placeName || '핵심 정리');
+      const shortSub = cleanSub.length > 13 ? cleanSub.slice(0, 13).trim() : cleanSub;
+      return [
+        `${shortSub}\n실패 없는 핵심 정리!`,
+        `모르면 손해 보는\n${shortSub} 실전 꿀팁`,
+        `직접 따져본 ${shortSub}\n장단점·비교표 종결`,
+      ];
+    }
+
+    function renderLongtailAndThumbnails(postData, subjectText) {
+      const longtails = (Array.isArray(postData?.longtailKeywords) && postData.longtailKeywords.length > 0)
+        ? postData.longtailKeywords.slice(0, 3)
+        : buildFallbackLongtailKeywords(postData, subjectText);
+
+      const compStyle = (level) => {
+        const lv = String(level || '하').trim();
+        if (lv.includes('상')) return 'bg-rose-100 text-rose-700 border-rose-200';
+        if (lv.includes('중')) return 'bg-amber-100 text-amber-800 border-amber-200';
+        return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+      };
+
+      if (el.longtailKeywordsList) {
+        el.longtailKeywordsList.innerHTML = longtails.map((item) => {
+          const kw = cleanTitleText(item.keyword || item);
+          const comp = item.competition || '하';
+          const reason = item.reason || '세부 검색 의도가 뚜렷해 상위 노출에 유리해요.';
+          return `
+            <div class="p-2.5 rounded-xl bg-white border border-sky-200/80 flex items-start justify-between gap-2 shadow-sm">
+              <div class="min-w-0 space-y-0.5">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold border ${compStyle(comp)}">경쟁 ${escapeHtml(comp)}</span>
+                  <span class="text-xs font-extrabold text-slate-900 break-all">${escapeHtml(kw)}</span>
+                </div>
+                <p class="text-[11px] text-slate-500 leading-snug">${escapeHtml(reason)}</p>
+              </div>
+              <button type="button" data-copy-longtail="${escapeHtml(kw)}" class="px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-600 text-sky-700 hover:text-white border border-sky-200 text-[11px] font-bold transition shrink-0">복사</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const thumbs = (Array.isArray(postData?.thumbnailCopies) && postData.thumbnailCopies.length > 0)
+        ? postData.thumbnailCopies.slice(0, 3)
+        : buildFallbackThumbnailCopies(postData, subjectText);
+
+      if (el.thumbnailCopiesList) {
+        el.thumbnailCopiesList.innerHTML = thumbs.map((copyText, idx) => {
+          const cleaned = cleanTitleText(copyText).replace(/\\n/g, '\n');
+          const lines = cleaned.split('\n').filter(Boolean);
+          const line1 = lines[0] || cleaned;
+          const line2 = lines[1] || '';
+          return `
+            <div class="p-2.5 rounded-xl bg-white border border-rose-200/80 flex items-center justify-between gap-2 shadow-sm">
+              <div class="min-w-0 flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-lg bg-gradient-to-br from-rose-500 to-orange-500 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">${idx + 1}</span>
+                <div class="min-w-0">
+                  <p class="text-xs font-extrabold text-slate-900 leading-tight truncate">${escapeHtml(line1)}</p>
+                  ${line2 ? `<p class="text-xs font-extrabold text-rose-600 leading-tight mt-0.5 truncate">${escapeHtml(line2)}</p>` : ''}
+                </div>
+              </div>
+              <button type="button" data-copy-thumb="${escapeHtml(cleaned)}" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-[11px] font-bold transition shrink-0">복사</button>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function updateLiveSeoScoreboard() {
+      if (!el.blogEditableBody || !el.seoScoreNumber) return;
+
+      const clone = el.blogEditableBody.cloneNode(true);
+      clone.querySelectorAll('.photo-slot-card').forEach((n) => n.remove());
+      const rawText = (clone.textContent || '').trim();
+      const charNoSpace = rawText.replace(/\s+/g, '').length;
+
+      const targetKw = (el.seoTargetKeywordInput?.value || state.seoTargetKeyword || '').trim();
+      let kwCount = 0;
+      if (targetKw) {
+        const escapedKw = targetKw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const matches = rawText.match(new RegExp(escapedKw, 'gi'));
+        kwCount = matches ? matches.length : 0;
+      }
+
+      // AI 상투어 감지
+      const foundCliches = AI_CLICHE_PATTERNS.filter((phrase) => rawText.includes(phrase));
+
+      const hasTable = Boolean(el.blogEditableBody.querySelector('table'));
+      const hasChecklist = Boolean(el.blogEditableBody.querySelector('[data-block="checklist-box"]'));
+      const hasQuote = Boolean(el.blogEditableBody.querySelector('blockquote'));
+      const hasFaq = Boolean(el.blogEditableBody.querySelector('[data-block="faq-box"]'));
+      const hasInternalLink = Boolean(el.blogEditableBody.querySelector('[data-block="internal-links-box"]'));
+
+      let score = 0;
+      if (charNoSpace >= 1500) score += 40;
+      else if (charNoSpace >= 1000) score += 30;
+      else if (charNoSpace >= 600) score += 20;
+      else score += Math.min(12, Math.round(charNoSpace / 50));
+
+      if (kwCount >= 4 && kwCount <= 7) score += 25;
+      else if (kwCount >= 2 && kwCount <= 9) score += 18;
+      else if (kwCount >= 10) score += 10;
+      else if (kwCount === 1) score += 10;
+
+      if (foundCliches.length === 0) score += 15;
+      else if (foundCliches.length <= 2) score += 9;
+      else score += 3;
+
+      if (hasQuote) score += 4;
+      if (hasChecklist) score += 4;
+      if (hasTable) score += 4;
+      if (hasFaq) score += 4;
+      if (hasInternalLink) score += 4;
+
+      score = Math.min(100, score);
+
+      el.seoScoreNumber.textContent = `${score}점`;
+      el.seoScoreBar.style.width = `${score}%`;
+
+      if (score >= 85) {
+        el.seoGradeBadge.textContent = '인플루언서 최적 🔥';
+        el.seoGradeBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+      } else if (score >= 65) {
+        el.seoGradeBadge.textContent = '상위노출 양호 👍';
+        el.seoGradeBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40';
+      } else {
+        el.seoGradeBadge.textContent = '보완 필요 ✍️';
+        el.seoGradeBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40';
+      }
+
+      const charOk = charNoSpace >= 1500;
+      el.seoCharCountText.textContent = `${charNoSpace.toLocaleString()}자 ${charOk ? '✅' : '(목표 1,500+)'}`;
+      el.seoCharCountText.className = `font-extrabold ${charOk ? 'text-emerald-300' : 'text-amber-300'}`;
+
+      const kwOk = kwCount >= 4 && kwCount <= 7;
+      el.seoKeywordCountText.textContent = kwCount >= 10 ? `${kwCount}회 ⚠️(과다)` : `${kwCount}회 ${kwOk ? '✅' : '(권장 4~7)'}`;
+      el.seoKeywordCountText.className = `font-extrabold ${kwCount >= 10 ? 'text-rose-400' : (kwOk ? 'text-emerald-300' : 'text-amber-300')}`;
+
+      if (el.seoAiClicheText) {
+        el.seoAiClicheText.textContent = foundCliches.length === 0 ? '0개 (자연스러움 ✅)' : `${foundCliches.length}개 감지 ⚠️`;
+        el.seoAiClicheText.className = `font-extrabold ${foundCliches.length === 0 ? 'text-emerald-300' : 'text-amber-300'}`;
+      }
+
+      const structScore = [hasQuote, hasChecklist, hasTable, hasFaq, hasInternalLink].filter(Boolean).length;
+      el.seoStructureText.textContent = `${structScore}/5 (${hasFaq ? 'FAQ✓' : 'FAQ-'} · ${hasInternalLink ? '링크✓' : '링크-'})`;
+
+      const tips = [];
+      if (!charOk) tips.push(`공백 제외 ${(1500 - charNoSpace).toLocaleString()}자 더 보강 추천.`);
+      if (targetKw && kwCount < 4) tips.push(`"${targetKw}" ${4 - kwCount}회 추가 권장.`);
+      if (kwCount >= 10) tips.push(`"${targetKw}" 반복이 너무 많아 저품질 위험이 있으니 7회 이하로 줄이세요.`);
+      if (foundCliches.length > 0) tips.push(`AI 상투어(${foundCliches.slice(0, 2).join(', ')}) 발견 → [🪄 AI 티 제거] 클릭!`);
+      if (!hasFaq) tips.push('[❓ 스마트블록 FAQ 추가]로 체류시간을 높여보세요.');
+      if (!hasInternalLink) tips.push('[🔗 내 이전 글 링크 삽입]으로 페이지뷰를 늘려보세요.');
+      el.seoFeedbackText.textContent = tips.length > 0 ? `💡 인플루언서 코칭: ${tips.join(' ')}` : '🏆 완벽합니다! 글자 수, 키워드 밀도, 자연스러운 말투, FAQ·내부링크까지 네이버 상위노출 기준을 모두 충족했습니다!';
+    }
+
+    // 🪄 AI 티 제거 (휴먼라이징)
+    async function handleHumanizePost() {
+      if (!state.currentPost || state.isGenerating) return;
+      const pNodes = Array.from(el.blogEditableBody.querySelectorAll('p')).filter((p) => {
+        if (p.closest('[data-block="post-title"]')) return false;
+        if (p.closest('[data-block="summary-box"]')) return false;
+        if (p.closest('[data-block="hashtags"]')) return false;
+        if (p.closest('[data-block="fixed-outro"]')) return false;
+        if (p.closest('[data-block="internal-links-box"]')) return false;
+        if (p.closest('.photo-slot-card')) return false;
+        const txt = p.textContent.trim();
+        return txt.length >= 15 && !/^✦/.test(txt);
+      });
+
+      if (pNodes.length === 0) {
+        showToast('다듬을 본문 문단이 없어요.', 'info');
+        return;
+      }
+
+      el.humanizePostBtn.disabled = true;
+      if (el.humanizePostBtnText) el.humanizePostBtnText.textContent = '다듬는 중...';
+
+      try {
+        if (state.mode === 'offline' || !state.userApiKey.trim()) {
+          const swaps = [
+            [/알아보겠습니다/g, '정리해 볼게요'],
+            [/살펴보겠습니다/g, '하나씩 짚어볼게요'],
+            [/결론적으로/g, '정리해 보면'],
+            [/다양한 측면에서/g, '여러모로 따져봐도'],
+            [/매우 중요합니다/g, '정말 중요해요'],
+            [/도움이 되셨길 바랍니다/g, '조금이나마 도움이 되었으면 좋겠네요'],
+            [/할 수 있습니다/g, '할 수 있어요'],
+            [/유의해야 합니다/g, '꼭 신경 써야 해요'],
+            [/참고하시기 바랍니다/g, '참고해 보세요'],
+          ];
+          pNodes.forEach((p) => {
+            let html = p.innerHTML;
+            swaps.forEach(([rePattern, rep]) => { html = html.replace(rePattern, rep); });
+            p.innerHTML = html;
+          });
+          updateLiveSeoScoreboard();
+          showToast('AI 상투어를 자연스러운 구어체로 다듬었어요! 🪄');
+          return;
+        }
+
+        const sampleTexts = pNodes.slice(0, 18).map((p, idx) => `${idx}: ${p.textContent.trim()}`);
+        const prompt = `
+아래 블로그 본문 문장들에서 AI가 쓴 티(번역투, 딱딱한 ~합니다체, 상투어)를 제거하고, "${state.tone}" 스타일의 진짜 한국 파워블로거가 직접 쓴 것처럼 자연스럽고 생생한 구어체로 다듬어 주세요.
+- 사실 정보·수치·핵심 키워드는 절대 삭제하거나 바꾸지 마세요.
+- 문장 개수를 그대로 유지하고, 아래 JSON 배열 형식(["다듬은 문장 0", "다듬은 문장 1", ...])만 순수하게 출력하세요.
+
+[원본 문장 목록]
+${sampleTexts.join('\n')}
+        `.trim();
+
+        const res = await invokeGemini({
+          payload: { contents: [{ role: 'user', parts: [{ text: prompt }] }] },
+          useSearch: false,
+        });
+        const rewritten = extractJsonSafely(res.text);
+        if (Array.isArray(rewritten) && rewritten.length > 0) {
+          rewritten.forEach((newTxt, idx) => {
+            if (pNodes[idx] && typeof newTxt === 'string' && newTxt.trim()) {
+              pNodes[idx].innerHTML = formatInlineMarkup(newTxt.trim());
+            }
+          });
+          updateLiveSeoScoreboard();
+          showToast('Gemini로 본문 AI 티 제거(휴먼라이징)를 완료했어요! 🪄');
+        }
+      } catch (err) {
+        showToast(`휴먼라이징 중 오류 발생 (${err.message})`, 'error');
+      } finally {
+        el.humanizePostBtn.disabled = false;
+        if (el.humanizePostBtnText) el.humanizePostBtnText.textContent = 'AI 티 제거 (휴먼라이징)';
+      }
+    }
+
+    function buildFaqBlockHtml(faqList) {
+      if (!Array.isArray(faqList) || faqList.length === 0) return '';
+      return `
+        <div data-block="faq-box" style="margin:24px 0; padding:18px 20px; background-color:#F8FAFC; border:1px solid #CBD5E1; border-left:4px solid #6366F1; border-radius:12px;">
+          <p style="font-size:15.5px; font-weight:800; color:#312E81; margin:0 0 12px 0;">❓ 자주 묻는 질문 (FAQ)</p>
+          ${faqList.map((f) => `
+            <p style="font-size:14.5px; font-weight:800; color:#1E293B; line-height:1.75; margin:0 0 4px 0;">Q. ${escapeHtml(String(f.q || '').replace(/^Q\.\s*/i, ''))}</p>
+            <p style="font-size:14px; color:#475569; line-height:1.8; margin:0 0 12px 0;">A. ${formatInlineMarkup(String(f.a || '').replace(/^A\.\s*/i, ''))}</p>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    async function handleInsertFaq() {
+      if (!state.currentPost) return;
+      el.insertFaqBtn.disabled = true;
+      if (el.insertFaqBtnText) el.insertFaqBtnText.textContent = 'FAQ 생성 중...';
+
+      try {
+        const subject = state.currentPost?.summary?.placeName || state.currentPost?.titles?.[0] || '이 주제';
+        let faqList = Array.isArray(state.currentPost.faq) && state.currentPost.faq.length >= 2
+          ? state.currentPost.faq
+          : null;
+
+        if (!faqList && state.mode === 'ai' && state.userApiKey.trim()) {
+          const prompt = `
+네이버 블로그 독자가 "${subject}"에 대해 실제로 가장 많이 검색하고 궁금해하는 질문(Q&A) 3개를 작성해 주세요.
+반드시 순수 JSON 배열 [{"q": "질문?", "a": "실용적인 답변 1~2문장"}] 형식만 출력하세요.
+          `.trim();
+          const res = await invokeGemini({
+            payload: { contents: [{ role: 'user', parts: [{ text: prompt }] }] },
+            useSearch: false,
+          });
+          const parsed = extractJsonSafely(res.text);
+          if (Array.isArray(parsed) && parsed.length > 0) faqList = parsed.slice(0, 3);
+        }
+
+        if (!faqList) {
+          faqList = [
+            { q: `${cleanTitleText(subject)} 이용할 때 가장 먼저 체크할 점은 무엇인가요?`, a: '내 생활 환경과 예산, 이용 시간대에 맞는 핵심 조건 2가지를 먼저 정해두면 시행착오를 크게 줄일 수 있습니다.' },
+            { q: '초보자나 처음 이용하는 사람도 쉽게 따라 할 수 있나요?', a: '네, 본문의 체크리스트와 비교표 순서대로 하나씩 확인하시면 처음이셔도 어렵지 않게 적용하실 수 있어요.' },
+            { q: '비용이나 시간을 더 아끼는 실전 팁이 있을까요?', a: '피크 시간대를 살짝 피하거나 사전 예약·할인 혜택을 미리 확인해 두는 것만으로도 체감 만족도가 확 달라집니다.' },
+          ];
+        }
+
+        const existing = el.blogEditableBody.querySelector('[data-block="faq-box"]');
+        if (existing) existing.remove();
+
+        const temp = document.createElement('div');
+        temp.innerHTML = buildFaqBlockHtml(faqList).trim();
+        const faqNode = temp.firstElementChild;
+        const summaryBox = el.blogEditableBody.querySelector('[data-block="summary-box"]');
+        if (summaryBox && summaryBox.parentNode) {
+          summaryBox.parentNode.insertBefore(faqNode, summaryBox);
+        } else {
+          el.blogEditableBody.appendChild(faqNode);
+        }
+
+        updateLiveSeoScoreboard();
+        showToast('네이버 스마트블록용 FAQ 박스를 본문에 삽입했어요! ❓');
+      } catch (err) {
+        showToast(`FAQ 생성 중 오류 (${err.message})`, 'error');
+      } finally {
+        el.insertFaqBtn.disabled = false;
+        if (el.insertFaqBtnText) el.insertFaqBtnText.textContent = '스마트블록 FAQ 추가';
+      }
+    }
+
+    // 🔗 내 글 링크 (내부링크) 관리
+    function loadMyLinks() {
+      try {
+        const raw = localStorage.getItem(MY_LINKS_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        state.myLinks = Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        state.myLinks = [];
+      }
+      renderMyLinksUI();
+    }
+
+    function saveMyLinks() {
+      try {
+        localStorage.setItem(MY_LINKS_STORAGE_KEY, JSON.stringify(state.myLinks));
+      } catch (_) {}
+      renderMyLinksUI();
+    }
+
+    function renderMyLinksUI() {
+      if (el.myLinksBadge) el.myLinksBadge.textContent = String(state.myLinks.length);
+      if (!el.myLinksList) return;
+      if (state.myLinks.length === 0) {
+        el.myLinksList.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">저장된 이전 글이 없습니다. 위에서 제목과 URL을 추가해 보세요!</p>`;
+        return;
+      }
+      el.myLinksList.innerHTML = state.myLinks.map((item) => `
+        <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs font-extrabold text-slate-800 truncate">${escapeHtml(item.title)}</p>
+            <p class="text-[11px] text-indigo-600 font-mono truncate">${escapeHtml(item.url)}</p>
+          </div>
+          <button type="button" data-del-mylink="${escapeHtml(item.id)}" class="px-2 py-1 rounded-lg text-xs font-bold text-rose-600 hover:bg-rose-50 shrink-0">삭제</button>
+        </div>
+      `).join('');
+    }
+
+    function insertInternalLinksIntoBody() {
+      if (!state.currentPost) {
+        showToast('먼저 블로그 글을 생성해 주세요.', 'info');
+        return;
+      }
+      if (state.myLinks.length === 0) {
+        openMyLinksModal();
+        showToast('먼저 이전 블로그 글 링크를 1개 이상 등록해 주세요 🔗', 'info');
+        return;
+      }
+
+      const existing = el.blogEditableBody.querySelector('[data-block="internal-links-box"]');
+      if (existing) existing.remove();
+
+      const linksToInsert = state.myLinks.slice(0, 3);
+      const html = `
+        <div data-block="internal-links-box" style="margin:22px 0; padding:16px 18px; background-color:#EEF2FF; border:1px solid #C7D2FE; border-left:4px solid #4F46E5; border-radius:12px;">
+          <p style="font-size:15px; font-weight:800; color:#312E81; margin:0 0 10px 0;">📌 함께 읽으면 좋은 이전 글</p>
+          ${linksToInsert.map((item) => `
+            <p style="font-size:14px; line-height:1.85; margin:0 0 6px 0;">
+              👉 <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" style="color:#4338CA; font-weight:700; text-decoration:underline;">${escapeHtml(item.title)}</a>
+            </p>
+          `).join('')}
+        </div>
+      `;
+      const temp = document.createElement('div');
+      temp.innerHTML = html.trim();
+      const boxNode = temp.firstElementChild;
+      const hashBox = el.blogEditableBody.querySelector('[data-block="hashtags"]');
+      if (hashBox && hashBox.parentNode) {
+        hashBox.parentNode.insertBefore(boxNode, hashBox);
+      } else {
+        el.blogEditableBody.appendChild(boxNode);
+      }
+      updateLiveSeoScoreboard();
+      showToast(`이전 글 ${linksToInsert.length}개를 본문 하단 내부링크로 삽입했어요! 🔗`);
+    }
+
+    function openMyLinksModal() {
+      renderMyLinksUI();
+      el.myLinksModalOverlay.classList.remove('hidden');
+      el.myLinksModalOverlay.classList.add('flex');
+    }
+
+    function closeMyLinksModal() {
+      el.myLinksModalOverlay.classList.add('hidden');
+      el.myLinksModalOverlay.classList.remove('flex');
+    }
+
     // =========================================================================
     // 11. 마크업 파싱 & 우측 네이버 블로그 결과 렌더링 (renderPostResult)
     // =========================================================================
@@ -3553,14 +4600,30 @@
         el.generatedSourceTag.classList.add('hidden');
       }
 
-      // 상단 사진생성용 텍스트(1~10) 영역 업데이트 (트렌드 10장 생성 시 표시, 사진 리뷰 시 숨김)
-      const promptLinesToShow = Array.isArray(options.photoPromptTexts) && options.photoPromptTexts.length > 0
-        ? options.photoPromptTexts
-        : [];
+      if (el.searchFallbackBanner) {
+        el.searchFallbackBanner.classList.toggle('hidden', !options.searchFallback);
+      }
 
+      // 핵심 키워드 초기화 (SEO 점수판용)
+      const subjectForUtils = safePost?.summary?.placeName || (Array.isArray(safePost?.titles) ? safePost.titles[0] : '') || '';
+      const firstTagKw = (Array.isArray(safePost?.hashtags) && safePost.hashtags[0])
+        ? String(safePost.hashtags[0]).replace(/^#+/, '').trim()
+        : cleanTitleText(subjectForUtils).split(/\s+/)[0] || '';
+      state.seoTargetKeyword = firstTagKw;
+      if (el.seoTargetKeywordInput) {
+        el.seoTargetKeywordInput.value = firstTagKw;
+      }
+
+      // 황금 롱테일 키워드 3종 + 썸네일 2줄 카피 3종 렌더링
+      renderLongtailAndThumbnails(safePost, subjectForUtils);
+
+      // 수동 이미지 제작용 초정밀 프롬프트 (업로드 사진이 없을 때 자동 표시)
+      const builtPrompts = buildPrecisionManualPrompts(safePost, subjectForUtils);
+      state.photoPromptTexts = builtPrompts.fullLines;
+      state.photoPromptEnOnly = builtPrompts.enLines;
       if (el.photoPromptBox && el.photoPromptTextArea) {
-        if (promptLinesToShow.length > 0) {
-          el.photoPromptTextArea.value = promptLinesToShow.join('\n');
+        if (activePhotos.length === 0) {
+          el.photoPromptTextArea.value = builtPrompts.fullLines.join('\n');
           el.photoPromptBox.classList.remove('hidden');
         } else {
           el.photoPromptTextArea.value = '';
@@ -3568,8 +4631,18 @@
         }
       }
 
-      const titles = Array.isArray(safePost.titles) && safePost.titles.length > 0 ? safePost.titles.map(cleanTitleText) : ['추천 블로그 제목'];
-      renderTitleChoices(titles);
+      // 추천 제목 5종 (검색 SEO 3종 + 홈피드 2종) 통합
+      const seoTitles = Array.isArray(safePost.titles) && safePost.titles.length > 0 ? safePost.titles.map(cleanTitleText) : ['추천 블로그 제목'];
+      const hfTitles = Array.isArray(safePost.homefeedTitles) && safePost.homefeedTitles.length > 0
+        ? safePost.homefeedTitles.map(cleanTitleText)
+        : [
+            `이거 모르고 지나치면 진짜 손해! ${cleanTitleText(subjectForUtils)} 핵심 총정리 🔥`,
+            `직접 비교해 보고 깜짝 놀란 ${cleanTitleText(subjectForUtils)} 솔직 결론 📌`,
+          ];
+      const combinedTitles = [...seoTitles.slice(0, 3), ...hfTitles.slice(0, 2)];
+      state.combinedTitles = combinedTitles;
+      renderTitleChoices(combinedTitles);
+      const titles = combinedTitles;
 
       const selectedTitle = titles[state.selectedTitleIndex] || titles[0];
       const hashtags = normalizeHashtags(safePost.hashtags);
@@ -3699,6 +4772,11 @@
         `;
       }
 
+      // 5-B) 스마트블록 FAQ 박스 (포함 시 자동 렌더링)
+      if (Array.isArray(safePost.faq) && safePost.faq.length > 0) {
+        html += buildFaqBlockHtml(safePost.faq);
+      }
+
       // 6) 마무리 문단
       html += `<p style="text-align:center; color:#CBD5E1; font-size:13px; letter-spacing:6px; margin:26px 0 20px 0;">✦ ✦ ✦</p>`;
       (Array.isArray(safePost.outroParagraphs) ? safePost.outroParagraphs : []).forEach((p) => {
@@ -3745,6 +4823,7 @@
       }
 
       el.blogEditableBody.innerHTML = html;
+      updateLiveSeoScoreboard();
 
       // 참고한 실시간 출처 박스 렌더링 (safeSources만 사용)
       if (safeSources.length > 0) {
@@ -3787,9 +4866,11 @@
                     : 'bg-white/75 border-slate-200 hover:bg-white hover:border-slate-300'
                 }"
               >
-                <span class="mt-0.5 w-5 h-5 rounded-full shrink-0 flex items-center justify-center text-[11px] font-extrabold ${
-                  isSelected ? 'bg-[#03C75A] text-white' : 'bg-slate-200 text-slate-600'
-                }">${idx + 1}</span>
+                <span class="mt-0.5 px-1.5 py-0.5 rounded-md shrink-0 text-[10px] font-extrabold ${
+                  idx < 3
+                    ? (isSelected ? 'bg-[#03C75A] text-white' : 'bg-emerald-100 text-emerald-800')
+                    : (isSelected ? 'bg-rose-500 text-white' : 'bg-rose-100 text-rose-700')
+                }">${idx < 3 ? `SEO ${idx + 1}` : `홈피드 ${idx - 2}`}</span>
                 <span class="text-xs sm:text-sm font-bold leading-snug ${isSelected ? 'text-slate-900' : 'text-slate-600'}">${escapeHtml(t)}</span>
               </button>
               <button
@@ -3806,7 +4887,7 @@
 
     window.selectTitle = function (idx) {
       if (!state.currentPost) return;
-      const titles = Array.isArray(state.currentPost.titles) ? state.currentPost.titles.map(cleanTitleText) : [];
+      const titles = Array.isArray(state.combinedTitles) && state.combinedTitles.length > 0 ? state.combinedTitles : (Array.isArray(state.currentPost.titles) ? state.currentPost.titles.map(cleanTitleText) : []);
       if (!titles[idx]) return;
       state.selectedTitleIndex = idx;
       renderTitleChoices(titles);
@@ -3816,7 +4897,7 @@
     };
 
     window.copySpecificTitle = function (idx) {
-      const txt = cleanTitleText(state.currentPost?.titles?.[idx] || '');
+      const txt = cleanTitleText((state.combinedTitles && state.combinedTitles[idx]) || state.currentPost?.titles?.[idx] || '');
       if (txt && copyPlainText(txt)) {
         showToast(`추천 제목 ${idx + 1}번을 복사했어요! 📋`);
       }
@@ -4258,11 +5339,125 @@
       }
     });
 
+
+    // [탭 3] 기사·자료 재가공 버튼
+    if (el.generateSourceBtn) {
+      el.generateSourceBtn.addEventListener('click', handleGenerateSourcePost);
+    }
+
+    // 실시간 SEO 점수판: 본문 편집 & 키워드 변경 시 즉시 재계산
+    el.blogEditableBody.addEventListener('input', () => {
+      updateLiveSeoScoreboard();
+    });
+    if (el.seoTargetKeywordInput) {
+      el.seoTargetKeywordInput.addEventListener('input', () => {
+        state.seoTargetKeyword = el.seoTargetKeywordInput.value.trim();
+        updateLiveSeoScoreboard();
+      });
+    }
+
+    // 황금 롱테일 키워드 복사
+    if (el.longtailKeywordsList) {
+      el.longtailKeywordsList.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-copy-longtail]');
+        if (btn) {
+          const kw = btn.getAttribute('data-copy-longtail') || '';
+          if (kw && copyPlainText(kw)) {
+            if (el.seoTargetKeywordInput) {
+              el.seoTargetKeywordInput.value = kw;
+              state.seoTargetKeyword = kw;
+              updateLiveSeoScoreboard();
+            }
+            showToast(`"${kw}" 복사 완료! SEO 점수판 키워드에도 적용했어요 💎`);
+          }
+        }
+      });
+    }
+    if (el.copyAllLongtailBtn) {
+      el.copyAllLongtailBtn.addEventListener('click', () => {
+        const kws = Array.from(el.longtailKeywordsList.querySelectorAll('button[data-copy-longtail]'))
+          .map((b) => b.getAttribute('data-copy-longtail'))
+          .filter(Boolean);
+        if (kws.length && copyPlainText(kws.join(', '))) {
+          showToast('황금 롱테일 키워드 3종을 모두 복사했어요! 💎');
+        }
+      });
+    }
+
+    // 썸네일 2줄 카피 복사
+    if (el.thumbnailCopiesList) {
+      el.thumbnailCopiesList.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-copy-thumb]');
+        if (btn) {
+          const txt = btn.getAttribute('data-copy-thumb') || '';
+          if (txt && copyPlainText(txt)) {
+            showToast('썸네일 2줄 카피를 복사했어요! 미리캔버스·캔바에 붙여넣으세요 🎯');
+          }
+        }
+      });
+    }
+
+    // 영문 프롬프트만 복사 (Whisk/미드저니용)
+    if (el.copyEnglishPhotoPromptsBtn) {
+      el.copyEnglishPhotoPromptsBtn.addEventListener('click', () => {
+        const enText = (state.photoPromptEnOnly || []).join('\n\n').trim();
+        if (enText && copyPlainText(enText)) {
+          showToast('영문 실사 프롬프트만 깔끔하게 복사했어요! Whisk·미드저니에 붙여넣으세요 🌐');
+        }
+      });
+    }
+
+    // 인플루언서 원클릭 부스터 버튼
+    if (el.humanizePostBtn) el.humanizePostBtn.addEventListener('click', handleHumanizePost);
+    if (el.insertFaqBtn) el.insertFaqBtn.addEventListener('click', handleInsertFaq);
+    if (el.insertInternalLinksBtn) el.insertInternalLinksBtn.addEventListener('click', insertInternalLinksIntoBody);
+
+    // 내 글 링크 모달 이벤트
+    if (el.openMyLinksModalBtn) el.openMyLinksModalBtn.addEventListener('click', openMyLinksModal);
+    if (el.closeMyLinksModalBtn) el.closeMyLinksModalBtn.addEventListener('click', closeMyLinksModal);
+    if (el.myLinksModalOverlay) {
+      el.myLinksModalOverlay.addEventListener('click', (e) => {
+        if (e.target === el.myLinksModalOverlay) closeMyLinksModal();
+      });
+    }
+    if (el.addMyLinkBtn) {
+      el.addMyLinkBtn.addEventListener('click', () => {
+        const title = (el.myLinkTitleInput?.value || '').trim();
+        const url = (el.myLinkUrlInput?.value || '').trim();
+        if (!title || !url) {
+          showToast('이전 글 제목과 URL을 모두 입력해 주세요.', 'error');
+          return;
+        }
+        state.myLinks.unshift({ id: `lnk_${Date.now()}`, title, url });
+        saveMyLinks();
+        el.myLinkTitleInput.value = '';
+        el.myLinkUrlInput.value = '';
+        showToast('이전 글 내부링크가 저장되었어요! 🔗');
+      });
+    }
+    if (el.myLinksList) {
+      el.myLinksList.addEventListener('click', (e) => {
+        const delBtn = e.target.closest('button[data-del-mylink]');
+        if (delBtn) {
+          const id = delBtn.getAttribute('data-del-mylink');
+          state.myLinks = state.myLinks.filter((item) => item.id !== id);
+          saveMyLinks();
+        }
+      });
+    }
+    if (el.insertLinksFromModalBtn) {
+      el.insertLinksFromModalBtn.addEventListener('click', () => {
+        closeMyLinksModal();
+        insertInternalLinksIntoBody();
+      });
+    }
+
     // ESC 키로 열려 있는 모달·드로어 닫기 (접근성 개선)
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         if (!el.apiKeyModalOverlay.classList.contains('hidden')) closeApiKeyModal();
         if (!el.historyOverlay.classList.contains('hidden')) el.historyOverlay.classList.add('hidden');
+        if (el.myLinksModalOverlay && !el.myLinksModalOverlay.classList.contains('hidden')) closeMyLinksModal();
       }
     });
 
@@ -4270,6 +5465,7 @@
     // 15. 앱 초기화
     // =========================================================================
     loadSavedData();
+    loadMyLinks();
     setSharedTone('아빠의 꼼꼼한 리뷰노트');
   </script>
 </body>

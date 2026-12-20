@@ -1034,16 +1034,16 @@
               </div>
             </div>
 
-            <!-- [인플루언서 엔진 3] 수동 이미지 제작 전용 '초정밀 프롬프트 복사관' -->
+            <!-- [인플루언서 엔진 3] Gemini 이미지 생성 전용 프롬프트 복사관 -->
             <div id="photoPromptBox" class="hidden p-5 sm:p-6 bg-amber-50/50 border-b border-slate-200/80 space-y-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="space-y-0.5">
                   <span class="text-xs font-extrabold text-amber-950 flex items-center gap-1.5">
                     <span>🎨</span>
-                    <span>수동 이미지 제작용 초정밀 프롬프트 (Gemini · Whisk · 미드저니 최적화)</span>
+                    <span>Gemini 이미지 생성용 초정밀 프롬프트 (바로 붙여넣기)</span>
                   </span>
                   <p class="text-[11px] text-amber-800/80">
-                    대표 썸네일 + 본문 핵심 컷 프롬프트입니다. 복사해서 원하시는 이미지 AI에 붙여넣기만 하세요.
+                    대표 썸네일(0번) + 본문 컷 프롬프트입니다. 복사해서 Gemini 채팅창에 붙여넣고 필요한 번호만 생성하세요.
                   </p>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
@@ -1053,13 +1053,13 @@
                     class="px-3 py-1.5 rounded-xl text-xs font-extrabold text-white bg-amber-600 hover:bg-amber-700 active:scale-[0.98] transition flex items-center gap-1.5 shadow-sm"
                   >
                     <span>📋</span>
-                    <span>전체 복사 (한+영)</span>
+                    <span>Gemini용 전체 복사</span>
                   </button>
                   <button
                     type="button"
                     id="copyEnglishPhotoPromptsBtn"
                     class="px-3 py-1.5 rounded-xl text-xs font-extrabold text-amber-900 bg-white hover:bg-amber-100 border border-amber-300 active:scale-[0.98] transition flex items-center gap-1 shadow-sm"
-                    title="Google Whisk / 미드저니용 영문 프롬프트만 깔끔하게 복사"
+                    title="영문 실사 프롬프트만 깔끔하게 복사"
                   >
                     <span>🌐</span>
                     <span>영문만 복사</span>
@@ -1071,8 +1071,68 @@
                 rows="6"
                 readonly
                 class="w-full px-3.5 py-2.5 rounded-xl border border-amber-200 bg-white focus:border-amber-400 outline-none text-xs text-slate-800 leading-relaxed font-mono resize-y"
-                placeholder="수동 이미지 생성용 프롬프트가 여기에 표시됩니다."
+                placeholder="Gemini 이미지 생성용 프롬프트가 여기에 표시됩니다."
               ></textarea>
+            </div>
+
+            <!-- [인플루언서 엔진 3-B] 네이버 클립(Clip) 15초 4컷 자막 대본 & Gemini 영상 생성 프롬프트 -->
+            <div id="clipVideoPromptBox" class="hidden p-5 sm:p-6 bg-violet-50/45 border-b border-slate-200/80 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="space-y-0.5">
+                  <span class="text-xs font-extrabold text-violet-950 flex items-center gap-1.5">
+                    <span>🎬</span>
+                    <span>네이버 클립(Clip) 15초 4컷 대본 &amp; Gemini 영상 생성 프롬프트</span>
+                  </span>
+                  <p class="text-[11px] text-violet-800/80">
+                    블로그 유입을 폭발시키는 숏폼 패키지입니다. 영상은 Gemini에서 생성하고, 네이버 클립에 올려 블로그 링크를 연결하세요.
+                  </p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    id="copyClipScriptBtn"
+                    class="px-3 py-1.5 rounded-xl text-xs font-extrabold text-white bg-violet-600 hover:bg-violet-700 active:scale-[0.98] transition flex items-center gap-1.5 shadow-sm"
+                  >
+                    <span>📋</span>
+                    <span>클립 대본 복사</span>
+                  </button>
+                  <button
+                    type="button"
+                    id="copyGeminiVideoPromptBtn"
+                    class="px-3 py-1.5 rounded-xl text-xs font-extrabold text-violet-900 bg-white hover:bg-violet-100 border border-violet-300 active:scale-[0.98] transition flex items-center gap-1 shadow-sm"
+                  >
+                    <span>🎥</span>
+                    <span>Gemini 영상 프롬프트 복사</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 xl:grid-cols-2 gap-3">
+                <div class="space-y-1.5">
+                  <label for="clipScriptTextArea" class="block text-[11px] font-extrabold text-violet-900">
+                    📱 네이버 클립 15초 4컷 자막 대본 (제목·해시태그 포함)
+                  </label>
+                  <textarea
+                    id="clipScriptTextArea"
+                    rows="7"
+                    readonly
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-violet-200 bg-white focus:border-violet-400 outline-none text-xs text-slate-800 leading-relaxed font-mono resize-y"
+                    placeholder="네이버 클립 15초 4컷 자막 대본이 여기에 자동 생성됩니다."
+                  ></textarea>
+                </div>
+                <div class="space-y-1.5">
+                  <label for="geminiVideoPromptTextArea" class="block text-[11px] font-extrabold text-violet-900">
+                    🎥 Gemini 영상 생성용 프롬프트 (9:16 세로형 · 바로 붙여넣기)
+                  </label>
+                  <textarea
+                    id="geminiVideoPromptTextArea"
+                    rows="7"
+                    readonly
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-violet-200 bg-white focus:border-violet-400 outline-none text-xs text-slate-800 leading-relaxed font-mono resize-y"
+                    placeholder="Gemini에 바로 붙여넣어 숏폼 영상을 만들 수 있는 프롬프트가 여기에 표시됩니다."
+                  ></textarea>
+                </div>
+              </div>
             </div>
 
             <!-- 추천 제목 5종 (검색 SEO 3종 + 네이버 홈피드 추천판 2종) -->
@@ -1542,6 +1602,11 @@
       thumbnailCopiesList: document.getElementById('thumbnailCopiesList'),
       copyAllPhotoPromptsBtn: document.getElementById('copyAllPhotoPromptsBtn'),
       copyEnglishPhotoPromptsBtn: document.getElementById('copyEnglishPhotoPromptsBtn'),
+      clipVideoPromptBox: document.getElementById('clipVideoPromptBox'),
+      clipScriptTextArea: document.getElementById('clipScriptTextArea'),
+      geminiVideoPromptTextArea: document.getElementById('geminiVideoPromptTextArea'),
+      copyClipScriptBtn: document.getElementById('copyClipScriptBtn'),
+      copyGeminiVideoPromptBtn: document.getElementById('copyGeminiVideoPromptBtn'),
       humanizePostBtn: document.getElementById('humanizePostBtn'),
       humanizePostBtnText: document.getElementById('humanizePostBtnText'),
       insertFaqBtn: document.getElementById('insertFaqBtn'),
@@ -4211,9 +4276,9 @@ ${rawText.slice(0, 6000)}
       const cleanSub = cleanTitleText(subjectText || postData?.summary?.placeName || '블로그 주제');
       const sections = Array.isArray(postData?.sections) ? postData.sections : [];
       const fullLines = [
-        `[대표 썸네일 + 본문용 수동 이미지 생성 프롬프트]`,
+        `[Gemini 이미지 생성용 프롬프트 — 채팅창에 붙여넣고 원하는 번호를 요청하세요]`,
+        `예시 요청: "아래 0번(대표 썸네일)을 텍스트·워터마크 없는 4:3 고화질 실사 사진으로 생성해 줘."`,
         `주제: ${cleanSub}`,
-        `추천 도구: Gemini 웹 / Google Whisk(ImageFX) / 미드저니 (4:3 비율, 텍스트·워터마크 제외)`,
         '',
       ];
       const enLines = [];
@@ -4236,6 +4301,64 @@ ${rawText.slice(0, 6000)}
       });
 
       return { fullLines, enLines };
+    }
+
+
+    function buildClipAndVideoPrompts(postData, subjectText, combinedTitles, hashtags) {
+      const cleanSub = cleanTitleText(subjectText || postData?.summary?.placeName || '핵심 주제');
+      const thumbs = (Array.isArray(postData?.thumbnailCopies) && postData.thumbnailCopies.length > 0)
+        ? postData.thumbnailCopies
+        : buildFallbackThumbnailCopies(postData, cleanSub);
+      const hookCopy = cleanTitleText(thumbs[0] || cleanSub).replace(/\\n/g, ' / ').replace(/\n/g, ' / ');
+
+      const sections = Array.isArray(postData?.sections) ? postData.sections : [];
+      const checklist = Array.isArray(postData?.checklist) ? postData.checklist : [];
+
+      const cut2Text = cleanTitleText(sections[0]?.subtitle || checklist[0] || `${cleanSub} 핵심 포인트 1`)
+        .replace(/^[🔥📊🏠⏰💡🔍⚠️💰📌⭐🎛️🔧💧🪟📝✅📍✨\s\d.]+/, '').trim();
+      const cut3Text = cleanTitleText(sections[1]?.subtitle || checklist[1] || `${cleanSub} 꼭 알아야 할 실전 팁`)
+        .replace(/^[🔥📊🏠⏰💡🔍⚠️💰📌⭐🎛️🔧💧🪟📝✅📍✨\s\d.]+/, '').trim();
+
+      const clipTitle = (Array.isArray(combinedTitles) && combinedTitles[3])
+        ? combinedTitles[3]
+        : `${cleanSub} 모르면 손해 보는 핵심 정리 🔥`;
+      const clipTags = (Array.isArray(hashtags) ? hashtags : []).slice(0, 6).join(' ');
+
+      const clipScript = [
+        `[네이버 클립(Clip) 15초 4컷 자막 대본]`,
+        `• 클립 제목: ${clipTitle}`,
+        `• 해시태그: ${clipTags || '#꿀팁 #정보공유'}`,
+        ``,
+        `[컷 1 | 0~3초 · 시선 고정 훅]`,
+        `자막: ${hookCopy}`,
+        ``,
+        `[컷 2 | 3~7초 · 핵심 포인트 1]`,
+        `자막: ① ${cut2Text || '가장 먼저 체크해야 할 핵심 기준!'}`,
+        ``,
+        `[컷 3 | 7~11초 · 핵심 포인트 2]`,
+        `자막: ② ${cut3Text || '실패 없이 적용하는 실전 꿀팁!'}`,
+        ``,
+        `[컷 4 | 11~15초 · 블로그 유입 CTA]`,
+        `자막: 자세한 비교표와 체크리스트는`,
+        `      아래 블로그 링크에서 확인하세요 👇`,
+        `※ 업로드 전 [장소/링크 추가]로 방금 발행한 블로그 URL을 꼭 연결하세요!`,
+      ].join('\n');
+
+      const visualEn = mapKoreanToEnglishVisual(cleanSub + ' ' + cut2Text);
+      const geminiVideoPrompt = [
+        `[Gemini 영상 생성 요청 프롬프트 — 그대로 복사해 Gemini에 붙여넣으세요]`,
+        ``,
+        `9:16 세로형 네이버 클립(숏폼)용 고화질 실사 영상을 생성해 줘.`,
+        `• 주제: ${cleanSub}`,
+        `• 화면 구성: ${visualEn} — 밝고 세련된 자연광, 부드러운 카메라 팬(pan) 및 클로즈업 전환, 깔끔한 한국 라이프스타일 에디토리얼 무드`,
+        `• 오디오/분위기: 경쾌하고 트렌디한 로파이/어쿠스틱 배경음과 자연스러운 현장음`,
+        `• 주의사항: 영상 안에 깨진 글자나 워터마크는 넣지 마 (자막은 네이버 클립 앱에서 직접 얹을 예정).`,
+        ``,
+        `[English Prompt (고품질 생성용)]`,
+        `Vertical 9:16 short-form editorial video for Korean lifestyle blog about ${cleanSub}. Visual scene: ${visualEn}, smooth cinematic slow pan and subtle close-up, bright soft natural daylight, crisp 4K realistic texture, upbeat minimal acoustic background music, no on-screen text, no watermark.`,
+      ].join('\n');
+
+      return { clipScript, geminiVideoPrompt };
     }
 
     function buildFallbackLongtailKeywords(postData, subjectText) {
@@ -4874,6 +4997,14 @@ ${sampleTexts.join('\n')}
         .slice(0, 3)
         .map((item) => cleanTitleText(item.keyword || item));
       const hashtags = Array.from(new Set(normalizeHashtags([...autoLongtailTags, ...(Array.isArray(safePost.hashtags) ? safePost.hashtags : [])])));
+
+      // 네이버 클립 15초 4컷 대본 & Gemini 영상 생성 프롬프트 자동 채우기
+      if (el.clipVideoPromptBox && el.clipScriptTextArea && el.geminiVideoPromptTextArea) {
+        const clipBuilt = buildClipAndVideoPrompts(safePost, subjectForUtils, combinedTitles, hashtags);
+        el.clipScriptTextArea.value = clipBuilt.clipScript;
+        el.geminiVideoPromptTextArea.value = clipBuilt.geminiVideoPrompt;
+        el.clipVideoPromptBox.classList.remove('hidden');
+      }
       const renderedPhotoIndexes = new Set();
 
       let html = '';
@@ -5643,12 +5774,32 @@ ${sampleTexts.join('\n')}
       });
     }
 
-    // 영문 프롬프트만 복사 (Whisk/미드저니용)
+    // 영문 프롬프트만 복사
     if (el.copyEnglishPhotoPromptsBtn) {
       el.copyEnglishPhotoPromptsBtn.addEventListener('click', () => {
         const enText = (state.photoPromptEnOnly || []).join('\n\n').trim();
         if (enText && copyPlainText(enText)) {
-          showToast('영문 실사 프롬프트만 깔끔하게 복사했어요! Whisk·미드저니에 붙여넣으세요 🌐');
+          showToast('영문 실사 프롬프트만 깔끔하게 복사했어요! 🌐');
+        }
+      });
+    }
+
+    // 네이버 클립 15초 4컷 대본 복사
+    if (el.copyClipScriptBtn && el.clipScriptTextArea) {
+      el.copyClipScriptBtn.addEventListener('click', () => {
+        const txt = (el.clipScriptTextArea.value || '').trim();
+        if (txt && copyPlainText(txt)) {
+          showToast('네이버 클립 15초 4컷 대본을 복사했어요! 📱');
+        }
+      });
+    }
+
+    // Gemini 영상 생성용 프롬프트 복사
+    if (el.copyGeminiVideoPromptBtn && el.geminiVideoPromptTextArea) {
+      el.copyGeminiVideoPromptBtn.addEventListener('click', () => {
+        const txt = (el.geminiVideoPromptTextArea.value || '').trim();
+        if (txt && copyPlainText(txt)) {
+          showToast('Gemini 영상 생성 프롬프트를 복사했어요! Gemini에 바로 붙여넣으세요 🎥');
         }
       });
     }

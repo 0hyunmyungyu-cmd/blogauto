@@ -1098,11 +1098,20 @@
                   </button>
                   <button
                     type="button"
+                    id="copyFlowVideoPromptBtn"
+                    class="px-3 py-1.5 rounded-xl text-xs font-extrabold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] transition flex items-center gap-1 shadow-sm"
+                    title="구글 플로우(Veo) 오류 방지를 위해 한글·인물명을 제외한 순수 영문 프롬프트만 복사합니다"
+                  >
+                    <span>🌊</span>
+                    <span>구글 플로우 전용 (영문)</span>
+                  </button>
+                  <button
+                    type="button"
                     id="copyGeminiVideoPromptBtn"
                     class="px-3 py-1.5 rounded-xl text-xs font-extrabold text-violet-900 bg-white hover:bg-violet-100 border border-violet-300 active:scale-[0.98] transition flex items-center gap-1 shadow-sm"
                   >
                     <span>🎥</span>
-                    <span>Gemini 영상 프롬프트 복사</span>
+                    <span>Gemini 영상 프롬프트</span>
                   </button>
                 </div>
               </div>
@@ -1486,6 +1495,7 @@
       currentPostSources: [],
       photoPromptTexts: [], // 상단 수동 이미지 제작용 프롬프트 (한+영)
       photoPromptEnOnly: [], // 영문만 복사(Whisk/미드저니용)
+      flowVideoPromptEn: '', // 구글 플로우 전용 순수 영문 영상 프롬프트
       seoTargetKeyword: '',
       combinedTitles: [],
       myLinks: [], // [{ id, title, url }]
@@ -1606,6 +1616,7 @@
       clipScriptTextArea: document.getElementById('clipScriptTextArea'),
       geminiVideoPromptTextArea: document.getElementById('geminiVideoPromptTextArea'),
       copyClipScriptBtn: document.getElementById('copyClipScriptBtn'),
+      copyFlowVideoPromptBtn: document.getElementById('copyFlowVideoPromptBtn'),
       copyGeminiVideoPromptBtn: document.getElementById('copyGeminiVideoPromptBtn'),
       humanizePostBtn: document.getElementById('humanizePostBtn'),
       humanizePostBtnText: document.getElementById('humanizePostBtnText'),
@@ -4349,6 +4360,9 @@ ${rawText.slice(0, 6000)}
       ].join('\n');
 
       const visualEn = mapKoreanToEnglishVisual(cleanSub + ' ' + cut2Text);
+      // 구글 플로우(Veo) 안전 정책·파싱 오류 방지용 순수 영문 1문단 프롬프트 (한글·실존인물·민감어 배제)
+      const flowVideoPromptEn = `Vertical 9:16 cinematic editorial b-roll video of ${visualEn}. Smooth slow camera pan and gentle close-up focus, bright soft natural daylight, crisp 4K realistic texture, clean modern Korean lifestyle aesthetic, calm upbeat acoustic ambient audio, no text, no watermark, no logos.`;
+
       const geminiVideoPrompt = [
         `[Gemini 영상 생성 요청 프롬프트 — 그대로 복사해 Gemini에 붙여넣으세요]`,
         ``,
@@ -4358,11 +4372,11 @@ ${rawText.slice(0, 6000)}
         `• 오디오/분위기: 경쾌하고 트렌디한 로파이/어쿠스틱 배경음과 자연스러운 현장음`,
         `• 주의사항: 영상 안에 깨진 글자나 워터마크는 넣지 마 (자막은 네이버 클립 앱에서 직접 얹을 예정).`,
         ``,
-        `[English Prompt (고품질 생성용)]`,
-        `Vertical 9:16 short-form editorial video for Korean lifestyle blog about ${cleanSub}. Visual scene: ${visualEn}, smooth cinematic slow pan and subtle close-up, bright soft natural daylight, crisp 4K realistic texture, upbeat minimal acoustic background music, no on-screen text, no watermark.`,
+        `[Google Flow 전용 순수 영문 프롬프트]`,
+        flowVideoPromptEn,
       ].join('\n');
 
-      return { clipScript, geminiVideoPrompt };
+      return { clipScript, geminiVideoPrompt, flowVideoPromptEn };
     }
 
     function buildFallbackLongtailKeywords(postData, subjectText) {
@@ -5007,6 +5021,7 @@ ${sampleTexts.join('\n')}
         const clipBuilt = buildClipAndVideoPrompts(safePost, subjectForUtils, combinedTitles, hashtags);
         el.clipScriptTextArea.value = clipBuilt.clipScript;
         el.geminiVideoPromptTextArea.value = clipBuilt.geminiVideoPrompt;
+        state.flowVideoPromptEn = clipBuilt.flowVideoPromptEn || '';
         el.clipVideoPromptBox.classList.remove('hidden');
       }
       const renderedPhotoIndexes = new Set();
@@ -5794,6 +5809,18 @@ ${sampleTexts.join('\n')}
         const txt = (el.clipScriptTextArea.value || '').trim();
         if (txt && copyPlainText(txt)) {
           showToast('네이버 클립 15초 4컷 대본을 복사했어요! 📱');
+        }
+      });
+    }
+
+    // 구글 플로우(Veo) 전용 순수 영문 프롬프트만 복사
+    if (el.copyFlowVideoPromptBtn) {
+      el.copyFlowVideoPromptBtn.addEventListener('click', () => {
+        const txt = (state.flowVideoPromptEn || '').trim();
+        if (txt && copyPlainText(txt)) {
+          showToast('구글 플로우 전용 순수 영문 프롬프트만 복사했어요! 바로 붙여넣으세요 🌊');
+        } else {
+          showToast('복사할 영상 프롬프트가 없어요. 먼저 글을 생성해 주세요.', 'info');
         }
       });
     }

@@ -1979,6 +1979,10 @@
           }
         } else {
           delete reqBody.tools;
+          reqBody.generationConfig = {
+            ...(reqBody.generationConfig || {}),
+            responseMimeType: 'application/json',
+          };
         }
 
         const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent`;
@@ -4197,9 +4201,9 @@ ${rawText.slice(0, 6000)}
   ],
   "outroParagraphs": ["마무리 1", "마무리 2"],
   "summary": {
-    "placeName": "${keyword}",
+    "placeName": "${keyword.replace(/"/g, "'")}",
     "address": "${state.sourceFormat} · ${todayStr} 정리",
-    "visitInfo": "메인 키워드: ${keyword}",
+    "visitInfo": "메인 키워드: ${keyword.replace(/"/g, "'")}",
     "highlightTip": "독자가 바로 써먹을 핵심 꿀팁 1줄",
     "oneLineReview": "한줄 핵심 요약"
   },
